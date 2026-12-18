@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' data: blob: asset: http://asset.localhost https://asset.localhost; img-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: http://localhost:* ipc: http://ipc.localhost https://ipc.localhost"
+    />
+    <!-- 应用图标（也是标题栏左上角的 logo），源图见 build/icon-source.jpg -->
+    <link rel="icon" type="image/png" href="/app-icon.png" />
+    <title>Hao2D Editor</title>
+  </head>
+  <body class="bg-ink-900 text-content-hi antialiased">
+    <div id="root"></div>
+    <script type="module" src="/ui/main.tsx"></script>
+  </body>
+</html>

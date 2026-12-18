@@ -1,0 +1,266 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --hao-bg-0: #1a1a1c;
+    --hao-bg-1: #242426;
+    --hao-bg-2: #2c2c2e;
+    --hao-bg-3: #37373a;
+    --hao-line: #333335;
+    --hao-text-hi: #f0f0f2;
+    --hao-text-mid: #a1a1a6;
+    --hao-text-lo: #6e6e73;
+    --hao-accent: #0a84ff;
+    --hao-accent-deep: #1e5cca;
+    --hao-violet: #bf5af2;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    /* macOS 系统字：-apple-system 在 mac 上即 SF Pro，13px 对应列表正文级 */
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'PingFang SC',
+      'Microsoft YaHei', sans-serif;
+    font-size: 13px;
+    background: var(--hao-bg-0);
+    color: var(--hao-text-hi);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: rgba(10, 132, 255, 0.35);
+  }
+
+  /*
+   * 原生下拉的**展开列表**由系统绘制，不吃 select 自身的 `bg-*`：
+   * Windows 上弹层是浅色底，而选项文字继承了 .hao-field 的近白色 → 白底浅字看不清。
+   * 显式给 option 指定深底 + 近白字，Chromium 会按这组配色绘制弹层，Windows / macOS 表现一致。
+   */
+  select option,
+  select optgroup {
+    background-color: var(--hao-bg-2);
+    color: var(--hao-text-hi);
+  }
+
+  /* 当前选中项：强调蓝实底 + 白字，避免系统高亮的浅蓝底配浅色文字 */
+  select option:checked {
+    background-color: var(--hao-accent-deep);
+    color: #fff;
+  }
+}
+
+@layer components {
+  /**
+   * Electron 窗口拖动区。
+   *
+   * 窗口用 `titleBarStyle: 'hiddenInset'`（见 src/main/index.ts）：标题栏被隐藏后，
+   * 系统那套「拖标题栏移动窗口」就不存在了 —— 官方文档原话是
+   * "Since we've removed the default title bar, the application needs to tell Electron
+   *  which regions are draggable."，必须由应用自己声明。
+   *
+   * 用法：给顶部自绘菜单栏加 `hao-window-drag`。里面的交互控件会被下面的规则
+   * 自动排除（`no-drag`）—— 不排除的话，点击会被拖动行为吞掉，按钮就点不动了。
+   */
+  .hao-window-drag {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  .hao-window-drag button,
+  .hao-window-drag input,
+  .hao-window-drag select,
+  .hao-window-drag textarea,
+  .hao-window-drag a,
+  .hao-window-drag [role='button'],
+  .hao-window-no-drag {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  /* 面板通用外观：1px 描边 + 极弱明暗差分层（macOS 靠发丝线分隔窗口，不靠立体感） */
+  .hao-panel {
+    @apply flex flex-col min-h-0 min-w-0 bg-ink-800 border border-line;
+  }
+
+  .hao-panel-header {
+    @apply flex items-center justify-between h-[24px] px-2 shrink-0
+           bg-ink-700 border-b border-line;
+  }
+
+  /*
+   * macOS 的标题不做「大写 + 字距」那套（那是上一版 Pro Tool 主题的写法）：
+   * 系统 UI 里标题就是小写、常规字重、靠字号与颜色分层级。
+   */
+  /* 面板标题用近白 + 半粗：原来 11px/中灰在深底上太淡，「层级结构 / 曲线」这类标签看不清 */
+  .hao-panel-title {
+    @apply text-2xs font-semibold text-content-hi;
+  }
+
+  .hao-label {
+    @apply text-3xs text-content-mid;
+  }
+
+  /* 工具按钮：macOS 工具条按钮是「无边框的圆角悬停底」 */
+  .hao-tool-button {
+    @apply flex items-center justify-center w-[26px] h-[22px] rounded-[5px] text-content-mid
+           transition-colors duration-panel cursor-pointer
+           hover:bg-ink-600 hover:text-content-hi;
+  }
+
+  /* 选中态统一「实心蓝 + 白字」：半透明蓝底配蓝字（蓝压蓝）对比度太低，看不清 */
+  .hao-tool-button-active {
+    @apply bg-accent-deep text-white;
+  }
+
+  .hao-splitter-v {
+    @apply w-[3px] shrink-0 cursor-col-resize bg-transparent transition-colors duration-panel
+           hover:bg-accent/40 active:bg-accent/60;
+  }
+
+  .hao-splitter-h {
+    @apply h-[3px] shrink-0 cursor-row-resize bg-transparent transition-colors duration-panel
+           hover:bg-accent/40 active:bg-accent/60;
+  }
+
+  /*
+   * 输入框：macOS 原生控件是「无描边的半透明白填充」，聚焦时套一圈蓝色光环
+   * （不是换边框颜色 —— 那是 Web 表单的观感）。
+   */
+  .hao-field {
+    @apply w-full h-[22px] px-2 rounded-[5px] bg-white/[0.06] border border-transparent text-content-hi text-panel
+           outline-none transition-colors duration-panel
+           focus:bg-white/[0.09] focus:border-accent/70 focus:ring-2 focus:ring-accent/25;
+  }
+
+  /* 按钮：同上是半透明白填充 + 圆角，悬停/按下只调亮度 */
+  .hao-btn {
+    @apply h-[22px] px-2.5 inline-flex items-center gap-1 rounded-[5px] border border-transparent
+           bg-white/[0.08] text-panel text-content-hi cursor-pointer transition-colors duration-panel
+           hover:bg-white/[0.14] active:bg-white/[0.18];
+  }
+
+  /* 主按钮：macOS 的强调蓝实底 + 白字，悬停提亮 */
+  .hao-btn-accent {
+    @apply border-transparent bg-accent-deep text-white hover:bg-accent;
+  }
+
+  /*
+   * 属性面板里的按钮统一「实心蓝 + 白字」—— 与工具条开关（骨骼 / 约束）的选中态
+   * 用同一个蓝（accent-deep，见 Toolbar）。面板窄、按钮小，原来的灰底在卡片里
+   * 不够显眼；实心蓝一眼就能看出「这里能点」。
+   *
+   * 破坏性按钮（删除附件）自己带了 `hover:border-danger/50 hover:text-danger`，
+   * 那些是 utilities 层，优先级高于这里，所以红色悬停照常生效。
+   */
+  .hao-inspector .hao-btn {
+    @apply bg-accent-deep text-white hover:bg-accent active:bg-accent-deep;
+  }
+
+  .hao-btn:disabled {
+    @apply cursor-default opacity-40 hover:bg-white/[0.08];
+  }
+}
+
+@layer utilities {
+  /* macOS 覆盖式滚动条：细、圆头、半透明白，不占布局宽度 */
+  .hao-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
+  }
+
+  .hao-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  .hao-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .hao-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .hao-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.42);
+    background-clip: content-box;
+  }
+
+  /* 视口占位棋盘格：canvas 就绪前显示，色值/密度与渲染层的世界棋盘格保持一致 */
+  .hao-checkerboard {
+    background-image:
+      linear-gradient(45deg, #3a3a3c 25%, transparent 25%),
+      linear-gradient(-45deg, #3a3a3c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #3a3a3c 75%),
+      linear-gradient(-45deg, transparent 75%, #3a3a3c 75%);
+    background-size: 48px 48px;
+    background-position:
+      0 0,
+      0 24px,
+      24px -24px,
+      -24px 0px;
+    background-color: #2c2c2e;
+  }
+
+  /*
+   * 「定位」闪烁：层级树里滚到的那根骨骼，整行短暂套上橙色实底（warn #FF9F0A）+
+   * 深色字，外面再罩一圈暖色光圈。
+   *
+   * 用橙色是刻意的：层级树里蓝色只有「选中」一个含义，拿蓝底闪一下容易被读成
+   * 「这行被选中 / 被改动了」；橙色在这套面板里没有既有语义，只表示「定位到这里」。
+   * 反馈必须短促 —— 一眼看到「就是这一行」后随即恢复常态，不缩放也不留底色。
+   *
+   * 字色走深色而不是白：橙底白字对比度只有 2 出头，小字号下几乎糊成一片。
+   * 首尾帧**不写** background-color / color：行原本什么样（没选中 = 透明底、
+   * 已选中 = 蓝底白字）就插值回什么样，不用手动写回颜色，改主题也不会跑偏。
+   */
+  @keyframes hao-reveal-flash {
+    0% {
+      box-shadow: 0 0 0 0 rgba(255, 159, 10, 0);
+    }
+    15%,
+    70% {
+      background-color: #ff9f0a;
+      color: #1a1a1c;
+      box-shadow:
+        0 0 0 1px rgba(255, 159, 10, 0.95),
+        0 0 12px rgba(255, 159, 10, 0.55);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(255, 159, 10, 0);
+    }
+  }
+
+  .hao-reveal-flash {
+    animation: hao-reveal-flash 700ms ease-out;
+  }
+
+  /* 缩略图用的小棋盘格：格子更密，小尺寸下也能看出透明区域 */
+  .hao-checkerboard-sm {
+    background-color: #2c2c2e;
+    background-image:
+      linear-gradient(45deg, #3a3a3c 25%, transparent 25%),
+      linear-gradient(-45deg, #3a3a3c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #3a3a3c 75%),
+      linear-gradient(-45deg, transparent 75%, #3a3a3c 75%);
+    background-size: 12px 12px;
+    background-position:
+      0 0,
+      0 6px,
+      6px -6px,
+      -6px 0px;
+  }
+}

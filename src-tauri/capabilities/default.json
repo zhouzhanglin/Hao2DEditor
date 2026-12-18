@@ -1,0 +1,22 @@
+{
+  "identifier": "main",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "allow-desktop",
+    "allow-read-file",
+    "allow-copy-files",
+    "allow-begin-write-batch",
+    "allow-push-write-chunk",
+    "allow-finish-write-batch",
+    "allow-begin-preview",
+    "allow-push-preview-page",
+    "allow-finish-preview",
+    "allow-cancel-preview",
+    "allow-push-frame"
+  ]
+}

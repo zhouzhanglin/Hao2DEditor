@@ -1,0 +1,51 @@
+{
+  "productName": "Hao2D Editor",
+  "version": "1.0.5",
+  "identifier": "com.hao2d.editor",
+  "build": {
+    "beforeDevCommand": "node scripts/prepare-ffmpeg.mjs && npm run preview:assets && npm run dev:web",
+    "beforeBuildCommand": "node scripts/prepare-ffmpeg.mjs && npm run preview:assets && npm run build:web",
+    "devUrl": "http://localhost:5274",
+    "frontendDist": "../out/web"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Hao2D Editor",
+        "width": 1600,
+        "height": 980,
+        "minWidth": 1280,
+        "minHeight": 800,
+        "dragDropEnabled": true,
+        "backgroundColor": "#101018",
+        "backgroundThrottling": "disabled"
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../resources/": "resources/"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "hao2dproj"
+        ],
+        "name": "Hao2D Project",
+        "role": "Editor"
+      }
+    ]
+  }
+}

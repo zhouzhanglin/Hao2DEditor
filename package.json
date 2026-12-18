@@ -1,0 +1,61 @@
+{
+  "name": "hao2d-editor",
+  "version": "1.0.5",
+  "private": true,
+  "description": "Hao2D skeletal animation editor for the Rust desktop",
+  "author": "zhouzhanglin",
+  "scripts": {
+    "dev:web": "vite --config vite.web.config.ts",
+    "build:hao2d-runtime": "node scripts/build-hao2d-runtime.mjs",
+    "build:threejs-runtime": "node scripts/build-threejs-runtime.mjs",
+    "build:runtimes": "node scripts/build-runtimes.mjs",
+    "copy-vendor": "node scripts/copy-vendor.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "tauri dev",
+    "build": "npm run copy-vendor && npm run build:hao2d-runtime && npm run build:threejs-runtime && npm run build:runtimes && tauri build",
+    "build:web": "vite build --config vite.web.config.ts",
+    "typecheck": "npm run build:engine && tsc --noEmit -p tsconfig.web.json",
+    "preview:assets": "node scripts/prepare-tauri-preview.mjs",
+    "build:engine": "node scripts/build-engine.mjs",
+    "bench:engine": "node scripts/bench-engine.mjs",
+    "predev:web": "npm run build:engine",
+    "prebuild:web": "npm run build:engine",
+    "pretest": "npm run build:engine"
+  },
+  "dependencies": {
+    "@esotericsoftware/spine-core": "^4.3.13",
+    "ag-psd": "^31.0.3",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "immer": "^10.1.1",
+    "lucide-react": "^0.454.0",
+    "pixi.js": "^8.5.2",
+    "qrcode-generator": "^1.4.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.5.5",
+    "zustand": "^4.5.5",
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "esbuild": "^0.21.5",
+    "postcss": "^8.5.0",
+    "tailwindcss": "3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "three": "^0.170.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.5",
+    "@tauri-apps/cli": "^2"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.3.0"
+  }
+}

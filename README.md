@@ -37,7 +37,7 @@
   - 运行时数据：`*_ske.json` + `*_atlas.json` + 图集页，供 `hao2d-pixi.js` / `hao2d-three.js` 直接加载；
   - Three.js：在运行时数据之外附 `hao2d-three.js` 与 `demo.html`；
   - MP4：通过 ffmpeg 逐帧编码（可选，见下文）。
-- **预览**：Spine / 运行时（pixi）/ Three.js 三种预览页；运行时与 Three.js 预览支持换装、显隐、显示下标、嵌套子骨架，界面语言跟随编辑器。
+- **预览**：Spine / 运行时（pixi）/ Three.js 预览页，以及使用 HaoEngineCpp 的 Native 桌面窗口。
 - **运行库**：`resources/runtimes/hao2d-pixi.js` 与 `hao2d-three.js` 是压缩后的单文件，**只包含 hao2d 功能**；pixi.js / three.js 由宿主提供（先挂到全局 `PIXI` / `THREE`），便于游戏工程复用已有依赖。
 - **AI**：本地 HTTP / WebSocket 接口 + AI 命令 API + 技能文档，支持从外部脚本驱动导入、编辑、导出与预览。
 
@@ -53,6 +53,21 @@
 两份文件都是 minified 单文件；版本号各自记录在 `resources/runtimes/versions.json`，与编辑器 `package.json` 的版本独立 —— 只有运行库代码更新时才升对应版本。运行时全局对象也暴露 `RUNTIME_VERSION`，宿主可据此核对加载的是哪一份；编辑器里「导出运行时数据」/「导出 Three.js」会产出配套的 `*_ske.json`、`*_atlas.json` 和图集页。
 
 「导出 Three.js」附带的 `demo.html` 同样只含 hao2d 逻辑：页面优先使用已有的 `window.THREE`，没有才从 CDN 取 three；离线部署时请把 three 换成本地构建，并确保在加载 `hao2d-three.js` 之前挂好全局 `THREE`。
+
+### Native 预览
+
+在「导出运行时数据」对话框点击 **Native**。编辑器会将当前工程编译到临时目录，启动 HaoEngineCpp 的 `hao_runner`，由 C++ Hao2D 播放器和引擎渲染器绘制。再次启动会替换上一次预览，方形停止按钮或关闭原生窗口可结束预览。
+
+先编译相邻的 HaoEngineCpp 项目。
+
+```sh
+cmake -S ../HaoEngineCpp -B ../HaoEngineCpp/build-hao2d-preview -DCMAKE_BUILD_TYPE=Release
+cmake --build ../HaoEngineCpp/build-hao2d-preview --target hao_runner --config Release
+```
+
+也可以在启动编辑器前用 `HAO_RUNNER_PATH` 指定可执行文件的绝对路径。运行器须支持 `--hao2d-preview`。打包时可将对应平台的运行器放入 `resources/native-runners/`。
+
+原生窗口提供可收起的控制面板，可选择骨架、动画和皮肤，控制播放、重播、进度、速度、循环与画面适配。面板跟随编辑器语言。也可用空格暂停或继续，S 切换骨架，A 切换动画，K 切换皮肤，F 适配画面，滚轮缩放，拖动平移，Esc 关闭。
 
 ---
 

@@ -376,3 +376,100 @@ pub async fn start(current: &mut Option<Server>, session: Value) -> Result<Value
     let port = install(current, next, token.clone(), revision).await?;
     Ok(info(port, &token, &prefix))
 }
+
+/// Write a native preview bundle using generated filenames, preserving atlas page names in the manifest.
+pub fn write_native(pending: Pending, root: &std::path::Path) -> Result<()> {
+    std::fs::create_dir_all(root)?;
+    let locale = pending.session.locale.clone();
+    let mut pages = Vec::new();
+    for (index, (meta, bytes)) in pending
+        .session
+        .pages
+        .into_iter()
+        .zip(pending.pages)
+        .enumerate()
+    {
+        let bytes = bytes.ok_or("预览图集页尚未上传")?;
+        let ext = std::path::Path::new(&meta.name)
+            .extension()
+            .and_then(|s| s.to_str())
+            .filter(|s| matches!(*s, "png" | "jpg" | "jpeg" | "webp"))
+            .unwrap_or("png");
+        let file = format!("page{index}.{ext}");
+        std::fs::write(root.join(&file), bytes)?;
+        pages.push(serde_json::json!({"name": meta.name, "file": file}));
+    }
+    let mut skeletons = Vec::new();
+    for (index, entry) in pending.session.skeletons.into_iter().enumerate() {
+        let json_file = format!("s{index}.json");
+        let atlas_file = format!("a{index}.json");
+        std::fs::write(root.join(&json_file), entry.json)?;
+        std::fs::write(root.join(&atlas_file), entry.atlas)?;
+        skeletons.push(serde_json::json!({
+            "id": entry.id, "name": entry.name, "jsonFile": json_file, "atlasFile": atlas_file,
+            "animations": entry.animations, "skins": entry.skins,
+            "defaultAnimation": entry.default_animation, "defaultSkin": entry.default_skin,
+            "nested": entry.nested
+        }));
+    }
+    std::fs::write(
+        root.join("preview.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "version": 1, "locale": locale, "pages": pages, "skeletons": skeletons
+        }))?,
+    )?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+
+    #[test]
+    fn native_bundle_preserves_names_and_nested_references() {
+        let (id, mut pending) = begin(json!({
+            "kind": "hao2d", "title": "test", "locale": "zh-CN",
+            "pages": [{"name": "atlas/page.png"}],
+            "skeletons": [{
+                "id": "s0", "name": "hero", "json": "ske", "atlas": "atlas",
+                "animations": ["idle"], "skins": [], "defaultAnimation": "idle",
+                "defaultSkin": "", "nested": [{"armatureName": "child", "id": "s1"}]
+            }]
+        }))
+        .unwrap();
+        assert!(!id.is_empty());
+        assert!(write_native(
+            Pending {
+                session: Session {
+                    kind: String::new(),
+                    title: String::new(),
+                    locale: String::new(),
+                    pages: vec![PageMeta {
+                        name: "missing.png".into()
+                    }],
+                    skeletons: vec![],
+                },
+                pages: vec![None],
+            },
+            tempfile::tempdir().unwrap().path()
+        )
+        .is_err());
+        push_page(&mut pending, 0, b"image").unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        write_native(pending, dir.path()).unwrap();
+        let manifest: Value =
+            serde_json::from_slice(&std::fs::read(dir.path().join("preview.json")).unwrap())
+                .unwrap();
+        assert_eq!(manifest["locale"], "zh-CN");
+        assert_eq!(manifest["pages"][0]["name"], "atlas/page.png");
+        assert_eq!(manifest["skeletons"][0]["nested"][0]["id"], "s1");
+        assert_eq!(
+            std::fs::read(dir.path().join("page0.png")).unwrap(),
+            b"image"
+        );
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join("s0.json")).unwrap(),
+            "ske"
+        );
+    }
+}

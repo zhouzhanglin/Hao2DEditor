@@ -4,6 +4,7 @@ mod ai_clients;
 mod commands;
 mod files;
 mod menu;
+mod native_preview;
 mod preview;
 mod video;
 
@@ -31,6 +32,7 @@ struct Desktop {
     watcher: Mutex<Option<RecommendedWatcher>>,
     pending_open: Mutex<Option<Vec<PathBuf>>>,
     preview: AsyncMutex<Option<preview::Server>>,
+    native_preview: native_preview::Shared,
     preview_pending: AsyncMutex<HashMap<String, preview::Pending>>,
     write_batches: AsyncMutex<HashMap<String, WriteSession>>,
     videos: AsyncMutex<HashMap<String, VideoSession>>,
@@ -126,6 +128,10 @@ async fn dispatch(window: WebviewWindow, method: &str, mut args: Value) -> Resul
         "recentList" | "recentAdd" | "recentRemove" => recent(&app, &state, method, &args),
         "watchAssetsDir" => watch(app.clone(), &state, &args[0]),
         "startPreview" => preview::start(&mut *state.preview.lock().await, args[0].take()).await,
+        "stopNativePreview" => {
+            native_preview::stop(&state.native_preview);
+            Ok(Value::Null)
+        }
         "stopPreview" => {
             state.preview_pending.lock().await.clear();
             state.preview.lock().await.take();
@@ -439,6 +445,23 @@ async fn finish_preview(
 }
 
 #[tauri::command]
+async fn finish_native_preview(
+    window: WebviewWindow,
+    session_id: String,
+) -> std::result::Result<(), String> {
+    let state = window.state::<Desktop>();
+    let pending = state
+        .preview_pending
+        .lock()
+        .await
+        .remove(&session_id)
+        .ok_or("预览会话不存在")?;
+    native_preview::start(window.app_handle(), &state.native_preview, pending)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 async fn cancel_preview(
     window: WebviewWindow,
     session_id: String,
@@ -480,6 +503,7 @@ fn main() {
             begin_preview,
             push_preview_page,
             finish_preview,
+            finish_native_preview,
             cancel_preview,
             push_frame
         ])
@@ -489,6 +513,7 @@ fn main() {
     application.run(|app, event| {
         if let RunEvent::Exit = event {
             let state = app.state::<Desktop>();
+            native_preview::stop(&state.native_preview);
             if let Ok(mut server) = state.command_server.try_lock() {
                 server.take();
             };

@@ -16,6 +16,7 @@
     "allow-begin-preview",
     "allow-push-preview-page",
     "allow-finish-preview",
+    "allow-finish-native-preview",
     "allow-cancel-preview",
     "allow-push-frame"
   ]

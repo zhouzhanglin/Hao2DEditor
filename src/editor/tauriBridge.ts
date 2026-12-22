@@ -152,6 +152,27 @@ export function installTauriBridge(): void {
       return { ok: false, error: String(error) }
     }
   }
+  const startNativePreview: HaoBridge['startNativePreview'] = async (session) => {
+    const metadata = { ...session, pages: session.pages.map((page) => ({ name: page.name })) }
+    let sessionId: string
+    try {
+      sessionId = await invoke<string>('begin_preview', { session: metadata })
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+    try {
+      for (let index = 0; index < session.pages.length; index++) {
+        await invoke('push_preview_page', session.pages[index].bytes, {
+          headers: { 'hao-preview': sessionId, 'hao-page': String(index) }
+        })
+      }
+      await invoke('finish_native_preview', { sessionId })
+      return { ok: true, data: undefined }
+    } catch (error) {
+      await invoke('cancel_preview', { sessionId }).catch(() => undefined)
+      return { ok: false, error: String(error) }
+    }
+  }
   window.hao = {
     isDesktop: true,
     platform,
@@ -189,6 +210,8 @@ export function installTauriBridge(): void {
     },
     startSpinePreview: startPreview,
     startHao2dPreview: startPreview as HaoBridge['startHao2dPreview'],
+    startNativePreview,
+    stopNativePreview: () => call('stopNativePreview'),
     startThreejsPreview: startPreview as HaoBridge['startThreejsPreview'],
     stopSpinePreview: () => call('stopPreview'),
     stopHao2dPreview: () => call('stopPreview'),

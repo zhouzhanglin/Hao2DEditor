@@ -16,6 +16,7 @@ import {
   writeThreejsExport
 } from '@editor/services/exportService'
 import { saveProject } from '@editor/services/projectIo'
+import { selectInitialPreviewSkeleton } from '@editor/services/previewSelection'
 import { buildSpineBundles, sanitize, writeSpineExport } from '@editor/services/spineExport'
 import type { PageSource, RuntimeExportPlan } from '@editor/services/exportService'
 import type { PageEncodePlan } from '@editor/services/pngEncoder'
@@ -337,7 +338,7 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
           // 预览页由主进程直出，语言要跟着编辑器走
           locale: getLocale(),
           pages: first.pages.map((page) => ({ name: page.name, bytes: page.bytes })),
-          skeletons: bundles.map((bundle, index) => ({
+          skeletons: selectInitialPreviewSkeleton(bundles.map((bundle, index) => ({
             id: `s${index}`,
             name: bundle.name,
             json: bundle.json,
@@ -346,7 +347,7 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
             skins: bundle.skins,
             defaultAnimation: bundle.defaultAnimation,
             defaultSkin: bundle.defaultSkin
-          }))
+          })), `s${Math.max(0, activeSkeleton)}`)
         }
       )
       if (!result.ok) {
@@ -381,7 +382,7 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
    * hao2d / three.js 两种运行库共用同一份预览包（ske/atlas 文本 + 图集页字节）：
    * 只有预览会话的 `kind` 与 IPC 通道不同，主进程据此切页面与渲染运行库。
    */
-  const startRuntimePreviewInternal = async (kind: 'hao2d' | 'threejs'): Promise<void> => {
+  const buildRuntimePreviewPayload = async () => {
     const previewPlan = prepareRuntimeExport({
       scale,
       maxSize,
@@ -390,15 +391,14 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
     })
     const pack = await buildHao2dPreviewBundles(previewPlan)
     if (pack.skeletons.length === 0) {
-      setPreviewError(t('没有可预览的骨架'))
-      return
+      throw new Error(t('没有可预览的骨架'))
     }
     const payload = {
       title: projectName || 'Hao2D',
       // 预览页由主进程直出，语言要跟着编辑器走
       locale: getLocale(),
       pages: pack.pages,
-      skeletons: pack.skeletons.map((skeleton) => ({
+      skeletons: selectInitialPreviewSkeleton(pack.skeletons.map((skeleton) => ({
         id: skeleton.id,
         name: skeleton.name,
         json: skeleton.skeText,
@@ -408,8 +408,50 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
         defaultAnimation: skeleton.defaultAnimation,
         defaultSkin: skeleton.defaultSkin,
         nested: skeleton.nested
-      }))
+      })), `s${Math.max(0, activeSkeleton)}`)
     }
+    return { payload, warnings: pack.warnings }
+  }
+
+  const startNativePreview = async (): Promise<void> => {
+    setPreviewBusy(true)
+    setPreviewError('')
+    try {
+      const { payload } = await buildRuntimePreviewPayload()
+      // The native image decoder accepts PNG and JPEG. Normalize other source pages.
+      const pages = await Promise.all(payload.pages.map(async (page) => {
+        if (/\.(png|jpe?g)$/i.test(page.name)) return page
+        const bitmap = await createImageBitmap(new Blob([new Uint8Array(page.bytes)]))
+        try {
+          const canvas = document.createElement('canvas')
+          canvas.width = bitmap.width
+          canvas.height = bitmap.height
+          const context = canvas.getContext('2d')
+          if (!context) throw new Error('Cannot create image canvas')
+          context.drawImage(bitmap, 0, 0)
+          const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
+            (blob) => blob ? resolve(blob) : reject(new Error('Cannot encode PNG')), 'image/png'))
+          return { ...page, bytes: new Uint8Array(await png.arrayBuffer()) }
+        } finally {
+          bitmap.close()
+        }
+      }))
+      const result = await getPlatform().startNativePreview({ ...payload, pages, kind: 'hao2d' })
+      if (!result.ok) {
+        setPreviewError(result.error)
+        onStatus?.(t('预览失败：{0}', result.error))
+      } else {
+        onStatus?.(t('Native 预览已启动'))
+      }
+    } catch (error) {
+      setPreviewError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setPreviewBusy(false)
+    }
+  }
+
+  const startRuntimePreviewInternal = async (kind: 'hao2d' | 'threejs'): Promise<void> => {
+    const { payload, warnings } = await buildRuntimePreviewPayload()
     const result =
       kind === 'threejs'
         ? await getPlatform().startThreejsPreview({ ...payload, kind: 'threejs' })
@@ -420,7 +462,7 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
       return
     }
     setPreview(result.data)
-    setPreviewWarnings(pack.warnings)
+    setPreviewWarnings(warnings)
     setPreviewKind(kind)
     setQrUrl(result.data.lanUrls[0] ?? result.data.url)
     await openPreviewInBrowser(result.data.url)
@@ -934,6 +976,22 @@ export default function ExportDialog({ mode, onClose, onStatus }: ExportDialogPr
 
         {/* 底部操作 */}
         <div className="flex shrink-0 items-center gap-2 border-t border-line bg-ink-700/60 px-2.5 py-2">
+          {mode === 'runtime' && getPlatform().isDesktop ? (
+            <>
+              <button type="button" className="hao-btn h-[24px] px-3" disabled={previewBusy}
+                title={t('使用 HaoEngineCpp 的 hao_runner 在独立窗口预览')}
+                onClick={() => void startNativePreview()}>
+                <Play size={12} /> Native
+              </button>
+              <button type="button" className="hao-btn h-[24px] px-2" disabled={previewBusy}
+                title={t('停止 Native 预览')}
+                onClick={() => void getPlatform().stopNativePreview().then((result) => {
+                  onStatus?.(result.ok ? t('已停止 Native 预览') : result.error)
+                })}>
+                <Square size={12} />
+              </button>
+            </>
+          ) : null}
           {/* 在线预览：本地起个网页，按导出模式选 spine / pixi / three.js 运行库，手机扫码也能看 */}
           {canPreview ? (
             <button

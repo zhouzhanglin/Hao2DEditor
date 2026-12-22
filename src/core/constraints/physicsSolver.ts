@@ -351,6 +351,7 @@ function stepOne(
     }
     skeleton.localScale[boneIndex * 2] *= s
     if (data.scaleYMode !== 0) skeleton.localScale[boneIndex * 2 + 1] *= s
+    skeleton.updateFkFrom(boneIndex)
   }
 
   // 约束原点与骨骼末端（供下一帧算相对运动）

@@ -822,6 +822,10 @@ export const en: Record<string, string> = {
   '预览已启动（hao2d 运行时）：手机扫码，或访问 {0}':
     'Preview started (hao2d runtime): scan the QR code on your phone, or visit {0}',
   '已停止在线预览': 'Live preview stopped',
+  '使用 HaoEngineCpp 的 hao_runner 在独立窗口预览': 'Preview in a separate window using HaoEngineCpp hao_runner',
+  '停止 Native 预览': 'Stop native preview',
+  'Native 预览已启动': 'Native preview started',
+  '已停止 Native 预览': 'Native preview stopped',
   '停止预览失败：{0}': 'Failed to stop the preview: {0}',
   '本机链接已复制': 'Local link copied',
   '手机扫码链接已复制': 'Phone QR link copied',

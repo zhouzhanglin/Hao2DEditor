@@ -1,0 +1,12 @@
+{
+  "format": "hao2d-atlas",
+  "version": 1,
+  "pages": [
+    {
+      "image": "hero.png",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "regions": []
+}

@@ -386,6 +386,9 @@ export interface HaoBridge {
   startSpinePreview(session: SpinePreviewSession): Promise<IpcResult<SpinePreviewInfo>>
   /** 起「导出运行时」预览服务：用项目里的 hao2d 计算方式 + pixi.js 渲染（同样由渲染层打开浏览器） */
   startHao2dPreview(session: Hao2dPreviewSession): Promise<IpcResult<SpinePreviewInfo>>
+  /** 在独立的 HaoEngineCpp 窗口中运行 C++ Hao2D 播放器。 */
+  startNativePreview(session: Hao2dPreviewSession): Promise<IpcResult<void>>
+  stopNativePreview(): Promise<IpcResult<void>>
   /** 起 three.js 运行库预览服务：同一份 ske/atlas 数据 + three.js 渲染 */
   startThreejsPreview(session: ThreejsPreviewSession): Promise<IpcResult<SpinePreviewInfo>>
   /** 停止预览服务，释放端口与缓存 */

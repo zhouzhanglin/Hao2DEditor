@@ -83,6 +83,8 @@ export interface Platform {
    */
   startSpinePreview(session: SpinePreviewSession): Promise<IpcResult<SpinePreviewInfo>>
   startHao2dPreview(session: Hao2dPreviewSession): Promise<IpcResult<SpinePreviewInfo>>
+  startNativePreview(session: Hao2dPreviewSession): Promise<IpcResult<void>>
+  stopNativePreview(): Promise<IpcResult<void>>
   /** three.js 运行库预览（同一份预览服务，只是页面与渲染库不同） */
   startThreejsPreview(session: ThreejsPreviewSession): Promise<IpcResult<SpinePreviewInfo>>
   /** 停止预览服务：断开连接、释放端口与内存里的资源 */
@@ -286,6 +288,17 @@ class DesktopPlatform implements Platform {
 
   stopHao2dPreview(): Promise<IpcResult<void>> {
     return this.bridge.stopHao2dPreview()
+  }
+
+  async startNativePreview(session: Hao2dPreviewSession): Promise<IpcResult<void>> {
+    if (typeof this.bridge.startNativePreview !== 'function') {
+      return { ok: false, error: t('预览服务未就绪：请完全退出并重新启动编辑器（主进程还是旧版本）') }
+    }
+    return this.bridge.startNativePreview(session)
+  }
+
+  stopNativePreview(): Promise<IpcResult<void>> {
+    return this.bridge.stopNativePreview()
   }
 
   async startThreejsPreview(session: ThreejsPreviewSession): Promise<IpcResult<SpinePreviewInfo>> {
@@ -610,6 +623,14 @@ class MemoryPlatform implements Platform {
 
   async startHao2dPreview(): Promise<IpcResult<SpinePreviewInfo>> {
     return { ok: false, error: t('浏览器模式没有本地预览服务，请在桌面版里使用') }
+  }
+
+  async startNativePreview(): Promise<IpcResult<void>> {
+    return { ok: false, error: t('浏览器模式没有本地预览服务，请在桌面版里使用') }
+  }
+
+  async stopNativePreview(): Promise<IpcResult<void>> {
+    return { ok: true, data: undefined }
   }
 
   async stopHao2dPreview(): Promise<IpcResult<void>> {

@@ -9,6 +9,7 @@ fn main() {
         "begin_preview",
         "push_preview_page",
         "finish_preview",
+        "finish_native_preview",
         "cancel_preview",
         "push_frame",
     ]);

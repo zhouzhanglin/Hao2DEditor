@@ -634,24 +634,22 @@ export class AnimationPlayer {
       const k = sampleDeformIndex(track.frames, time)
       if (k < 0) continue
       const a = track.frames[k]
-      const need = Math.max(0, a.vertexOffset * 2 + a.offsets.length)
-      if (need === 0) continue
-
-      const key = `${slot}:${track.attachmentName}`
-      const buffer = this.deformBuffer(key, need)
-      for (let i = 0; i < need; i++) buffer[i] = a.offsets[i] ?? 0
-
       const b = track.frames[k + 1]
+      if (a.offsets.length === 0 && (!b || b.offsets.length === 0)) continue
+
+      const startA = Math.max(0, a.vertexOffset)
+      const startB = b ? Math.max(0, b.vertexOffset) : startA
+      const start = Math.min(startA, startB)
+      const end = Math.max(startA * 2 + a.offsets.length, b ? startB * 2 + b.offsets.length : 0)
+      const buffer = this.deformBuffer(`${slot}:${track.attachmentName}`, end - start * 2)
+      const span = b ? b.time - a.time : 0
+      const mix = b ? curvePercent(a.easing, a.curve, span <= 0 ? 1 : (time - a.time) / span) : 0
+      for (let i = 0; i < a.offsets.length; i++) buffer[(startA - start) * 2 + i] += a.offsets[i] * (1 - mix)
       if (b) {
-        const span = b.time - a.time
-        const t = curvePercent(a.easing, a.curve, span <= 0 ? 1 : (time - a.time) / span)
-        for (let i = 0; i < need; i++) {
-          const target = b.offsets[i] ?? 0
-          buffer[i] += (target - buffer[i]) * t
-        }
+        for (let i = 0; i < b.offsets.length; i++) buffer[(startB - start) * 2 + i] += b.offsets[i] * mix
       }
       sk.deformOffsets[slot] = buffer
-      sk.deformOffsetBase[slot] = a.vertexOffset
+      sk.deformOffsetBase[slot] = start
     }
   }
 

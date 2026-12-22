@@ -1,0 +1,1139 @@
+{
+  "format": "hao2d-ske",
+  "version": 3,
+  "armatureName": "sample-hero",
+  "frameRate": 30,
+  "ppu": 100,
+  "atlas": "sample_atlas.json",
+  "dataType": 2,
+  "textureNames": [
+    "hero.png"
+  ],
+  "bones": [
+    {
+      "name": "root",
+      "parentIndex": -1,
+      "localPosition": [
+        0,
+        0
+      ],
+      "rotation": 90,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.55
+    },
+    {
+      "name": "chest",
+      "parentIndex": 0,
+      "localPosition": [
+        0.55,
+        0
+      ],
+      "rotation": 0,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.35
+    },
+    {
+      "name": "head",
+      "parentIndex": 1,
+      "localPosition": [
+        0.35,
+        0
+      ],
+      "rotation": 0,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.3
+    },
+    {
+      "name": "armL",
+      "parentIndex": 1,
+      "localPosition": [
+        0.3,
+        0
+      ],
+      "rotation": 55,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.5
+    },
+    {
+      "name": "armR",
+      "parentIndex": 1,
+      "localPosition": [
+        0.3,
+        0
+      ],
+      "rotation": -55,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.5
+    },
+    {
+      "name": "legL",
+      "parentIndex": 0,
+      "localPosition": [
+        0,
+        0
+      ],
+      "rotation": -70,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.62
+    },
+    {
+      "name": "legR",
+      "parentIndex": 0,
+      "localPosition": [
+        0,
+        0
+      ],
+      "rotation": -110,
+      "localScale": [
+        1,
+        1
+      ],
+      "localShear": [
+        0,
+        0
+      ],
+      "inheritRotation": true,
+      "inheritScale": true,
+      "length": 0.62
+    }
+  ],
+  "slots": [
+    {
+      "name": "legL",
+      "boneIndex": 5,
+      "color": [
+        0.20392156862745098,
+        0.8274509803921568,
+        0.6,
+        1
+      ],
+      "blendMode": 0,
+      "defaultDisplayIndex": 0,
+      "defaultZOrder": 0,
+      "z": 0,
+      "setupAttachment": "legL",
+      "visible": true
+    },
+    {
+      "name": "legR",
+      "boneIndex": 6,
+      "color": [
+        0.06274509803921569,
+        0.7254901960784313,
+        0.5058823529411764,
+        1
+      ],
+      "blendMode": 0,
+      "defaultDisplayIndex": 0,
+      "defaultZOrder": 1,
+      "z": 0,
+      "setupAttachment": "legR",
+      "visible": true
+    },
+    {
+      "name": "torso",
+      "boneIndex": 0,
+      "color": [
+        0.9098039215686274,
+        0.9098039215686274,
+        0.9490196078431372,
+        1
+      ],
+      "blendMode": 0,
+      "defaultDisplayIndex": 0,
+      "defaultZOrder": 2,
+      "z": 0,
+      "setupAttachment": "torso",
+      "visible": true
+    },
+    {
+      "name": "armL",
+      "boneIndex": 3,
+      "color": [
+        0.13333333333333333,
+        0.8274509803921568,
+        0.9333333333333333,
+        1
+      ],
+      "blendMode": 0,
+      "defaultDisplayIndex": 0,
+      "defaultZOrder": 3,
+      "z": 0,
+      "setupAttachment": "armL",
+      "visible": true
+    },
+    {
+      "name": "armR",
+      "boneIndex": 4,
+      "color": [
+        0.054901960784313725,
+        0.6470588235294118,
+        0.9137254901960784,
+        1
+      ],
+      "blendMode": 0,
+      "defaultDisplayIndex": 0,
+      "defaultZOrder": 4,
+      "z": 0,
+      "setupAttachment": "armR",
+      "visible": true
+    },
+    {
+      "name": "head",
+      "boneIndex": 2,
+      "color": [
+        0.984313725490196,
+        0.7490196078431373,
+        0.1411764705882353,
+        1
+      ],
+      "blendMode": 0,
+      "defaultDisplayIndex": 0,
+      "defaultZOrder": 5,
+      "z": 0,
+      "setupAttachment": "head",
+      "visible": true
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "slots": [
+        {
+          "slotName": "legL",
+          "attachments": [
+            {
+              "name": "legL",
+              "type": 0,
+              "position": [
+                0.31,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                1,
+                2
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "hero.png",
+              "uvs": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                1
+              ],
+              "vertices": [],
+              "triangles": [],
+              "edges": [],
+              "hull": 0,
+              "weights": [],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            }
+          ]
+        },
+        {
+          "slotName": "legR",
+          "attachments": [
+            {
+              "name": "legR",
+              "type": 0,
+              "position": [
+                0.31,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                1,
+                2
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "hero.png",
+              "uvs": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                1
+              ],
+              "vertices": [],
+              "triangles": [],
+              "edges": [],
+              "hull": 0,
+              "weights": [],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            }
+          ]
+        },
+        {
+          "slotName": "torso",
+          "attachments": [
+            {
+              "name": "torso",
+              "type": 1,
+              "position": [
+                0,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                1,
+                2
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "hero.png",
+              "uvs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "vertices": [
+                0,
+                -0.09000000357627869,
+                0,
+                0.09000000357627869,
+                0.550000011920929,
+                0.09000000357627869,
+                0.550000011920929,
+                -0.09000000357627869,
+                0.8999999761581421,
+                -0.09000000357627869,
+                0.8999999761581421,
+                0.09000000357627869
+              ],
+              "triangles": [
+                0,
+                1,
+                2,
+                0,
+                2,
+                3,
+                3,
+                2,
+                4,
+                4,
+                2,
+                5
+              ],
+              "edges": [],
+              "hull": 0,
+              "weights": [
+                {
+                  "b0": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0,
+                  "lx0": 0,
+                  "ly0": -0.09,
+                  "lx1": 0,
+                  "ly1": 0,
+                  "lx2": 0,
+                  "ly2": 0,
+                  "lx3": 0,
+                  "ly3": 0,
+                  "w0": 1,
+                  "w1": 0,
+                  "w2": 0,
+                  "w3": 0
+                },
+                {
+                  "b0": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0,
+                  "lx0": 0,
+                  "ly0": 0.09,
+                  "lx1": 0,
+                  "ly1": 0,
+                  "lx2": 0,
+                  "ly2": 0,
+                  "lx3": 0,
+                  "ly3": 0,
+                  "w0": 1,
+                  "w1": 0,
+                  "w2": 0,
+                  "w3": 0
+                },
+                {
+                  "b0": 0,
+                  "b1": 1,
+                  "b2": 0,
+                  "b3": 0,
+                  "lx0": 0.55,
+                  "ly0": 0.09,
+                  "lx1": -1.1920928910669204e-8,
+                  "ly1": 0.09,
+                  "lx2": 0,
+                  "ly2": 0,
+                  "lx3": 0,
+                  "ly3": 0,
+                  "w0": 0.5,
+                  "w1": 0.5,
+                  "w2": 0,
+                  "w3": 0
+                },
+                {
+                  "b0": 0,
+                  "b1": 1,
+                  "b2": 0,
+                  "b3": 0,
+                  "lx0": 0.55,
+                  "ly0": -0.09,
+                  "lx1": -1.1920928910669204e-8,
+                  "ly1": -0.09,
+                  "lx2": 0,
+                  "ly2": 0,
+                  "lx3": 0,
+                  "ly3": 0,
+                  "w0": 0.5,
+                  "w1": 0.5,
+                  "w2": 0,
+                  "w3": 0
+                },
+                {
+                  "b0": 1,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0,
+                  "lx0": 0.34999998807907107,
+                  "ly0": -0.09,
+                  "lx1": 0,
+                  "ly1": 0,
+                  "lx2": 0,
+                  "ly2": 0,
+                  "lx3": 0,
+                  "ly3": 0,
+                  "w0": 1,
+                  "w1": 0,
+                  "w2": 0,
+                  "w3": 0
+                },
+                {
+                  "b0": 1,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0,
+                  "lx0": 0.34999998807907107,
+                  "ly0": 0.09,
+                  "lx1": 0,
+                  "ly1": 0,
+                  "lx2": 0,
+                  "ly2": 0,
+                  "lx3": 0,
+                  "ly3": 0,
+                  "w0": 1,
+                  "w1": 0,
+                  "w2": 0,
+                  "w3": 0
+                }
+              ],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            },
+            {
+              "name": "torsoRegion",
+              "type": 0,
+              "position": [
+                0.45,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                0.9,
+                0.18
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "",
+              "uvs": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                1
+              ],
+              "vertices": [],
+              "triangles": [],
+              "edges": [],
+              "hull": 0,
+              "weights": [],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            }
+          ]
+        },
+        {
+          "slotName": "armL",
+          "attachments": [
+            {
+              "name": "armL",
+              "type": 0,
+              "position": [
+                0.25,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                1,
+                2
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "hero.png",
+              "uvs": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                1
+              ],
+              "vertices": [],
+              "triangles": [],
+              "edges": [],
+              "hull": 0,
+              "weights": [],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            }
+          ]
+        },
+        {
+          "slotName": "armR",
+          "attachments": [
+            {
+              "name": "armR",
+              "type": 0,
+              "position": [
+                0.25,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                1,
+                2
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "hero.png",
+              "uvs": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                1
+              ],
+              "vertices": [],
+              "triangles": [],
+              "edges": [],
+              "hull": 0,
+              "weights": [],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            }
+          ]
+        },
+        {
+          "slotName": "head",
+          "attachments": [
+            {
+              "name": "head",
+              "type": 0,
+              "position": [
+                0.15,
+                0
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "size": [
+                1,
+                2
+              ],
+              "frameSize": [
+                0,
+                0
+              ],
+              "contentOffset": [
+                0,
+                0
+              ],
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "textureName": "hero.png",
+              "uvs": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                1
+              ],
+              "vertices": [],
+              "triangles": [],
+              "edges": [],
+              "hull": 0,
+              "weights": [],
+              "ffdInBoneSpace": false,
+              "linkedMeshSkin": "",
+              "linkedMeshAttachment": "",
+              "clipEndSlot": "",
+              "clipInverse": false,
+              "clipConvex": false,
+              "subArmature": "",
+              "subAnimation": "",
+              "subPlayTimes": 0,
+              "subOffset": 0,
+              "subSpeed": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "constraints": [],
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 1.5,
+      "bones": [
+        {
+          "boneIndex": 3,
+          "translate": [],
+          "rotate": [
+            {
+              "time": 0,
+              "value": 55,
+              "easing": 0,
+              "curve": null
+            },
+            {
+              "time": 0.75,
+              "value": 95,
+              "easing": 2,
+              "curve": [
+                0.42,
+                0,
+                0.58,
+                1
+              ]
+            },
+            {
+              "time": 1.5,
+              "value": 55,
+              "easing": 1,
+              "curve": null
+            }
+          ],
+          "scale": [],
+          "shear": []
+        },
+        {
+          "boneIndex": 4,
+          "translate": [],
+          "rotate": [
+            {
+              "time": 0,
+              "value": -55,
+              "easing": 0,
+              "curve": null
+            },
+            {
+              "time": 0.75,
+              "value": -95,
+              "easing": 2,
+              "curve": [
+                0.42,
+                0,
+                0.58,
+                1
+              ]
+            },
+            {
+              "time": 1.5,
+              "value": -55,
+              "easing": 1,
+              "curve": null
+            }
+          ],
+          "scale": [],
+          "shear": []
+        }
+      ],
+      "slots": [
+        {
+          "slotIndex": 2,
+          "color": [
+            {
+              "time": 0,
+              "value": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "easing": 0,
+              "curve": null
+            },
+            {
+              "time": 0.75,
+              "value": {
+                "r": 0.55,
+                "g": 0.85,
+                "b": 1,
+                "a": 1
+              },
+              "easing": 0,
+              "curve": null
+            },
+            {
+              "time": 1.5,
+              "value": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "easing": 0,
+              "curve": null
+            }
+          ],
+          "displayIndex": [],
+          "displayAttachment": [],
+          "subArmature": []
+        }
+      ],
+      "deforms": [],
+      "drawOrder": [],
+      "events": [
+        {
+          "time": 0.75,
+          "name": "wavePeak",
+          "stringParam": "wave",
+          "intParam": 1,
+          "floatParam": 1
+        }
+      ],
+      "iks": [],
+      "constraints": [],
+      "physics": [],
+      "physicsGlobal": {
+        "inertia": [],
+        "strength": [],
+        "damping": [],
+        "mass": [],
+        "wind": [],
+        "gravity": [],
+        "mix": []
+      }
+    },
+    {
+      "name": "swap",
+      "duration": 0.5,
+      "bones": [],
+      "slots": [
+        {
+          "slotIndex": 2,
+          "color": [],
+          "displayIndex": [
+            {
+              "time": 0,
+              "value": 0,
+              "easing": 1,
+              "curve": null
+            },
+            {
+              "time": 0.5,
+              "value": 1,
+              "easing": 1,
+              "curve": null
+            }
+          ],
+          "displayAttachment": [
+            "torso",
+            "torsoRegion"
+          ],
+          "subArmature": []
+        }
+      ],
+      "deforms": [],
+      "drawOrder": [],
+      "events": [],
+      "iks": [],
+      "constraints": [],
+      "physics": [],
+      "physicsGlobal": {
+        "inertia": [],
+        "strength": [],
+        "damping": [],
+        "mass": [],
+        "wind": [],
+        "gravity": [],
+        "mix": []
+      }
+    }
+  ],
+  "bindposes": [
+    1.2246468525851679e-16,
+    -1,
+    0,
+    0,
+    1,
+    6.123234262925839e-17,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1.8369702788777518e-16,
+    -1,
+    0,
+    0,
+    1,
+    6.123234262925839e-17,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    -0.550000011920929,
+    -7.29946406236391e-25,
+    0,
+    1,
+    2.4492937051703357e-16,
+    -1,
+    0,
+    0,
+    1,
+    6.123234262925839e-17,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    -0.8999999761581421,
+    1.459892812472782e-24,
+    0,
+    1,
+    -0.8191519975662231,
+    -0.5735764503479004,
+    0,
+    0,
+    0.5735764503479004,
+    -0.8191519975662231,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    -0.48753997683525085,
+    0.6962792277336121,
+    0,
+    1,
+    0.8191519975662231,
+    -0.5735764503479004,
+    0,
+    0,
+    0.5735764503479004,
+    0.8191519975662231,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    -0.48753997683525085,
+    -0.6962792277336121,
+    0,
+    1,
+    0.9396926164627075,
+    -0.3420201539993286,
+    0,
+    0,
+    0.3420201539993286,
+    0.9396926164627075,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0.9396926164627075,
+    0.3420201539993286,
+    0,
+    0,
+    -0.3420201539993286,
+    0.9396926164627075,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "defaultSkinIndex": 0,
+  "defaultSkin": "",
+  "runtimePhysics": true,
+  "runtimeIK": true,
+  "windX": 1,
+  "windY": 0,
+  "gravityX": 0,
+  "gravityY": 1,
+  "nested": []
+}

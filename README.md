@@ -88,8 +88,10 @@ Install Node.js 20+ and a Rust toolchain with the Tauri platform prerequisites. 
 ```bash
 rustup target add wasm32-unknown-unknown
 npm ci
-npm run dev       # Tauri desktop development
-npm run build     # production bundle for the current platform
+npm run dev          # Tauri desktop development
+npm run package:mac  # package macOS (.app / .dmg)
+npm run package:win  # package Windows (.exe / .msi)
+npm run package:all  # package macOS and Windows
 ```
 
 See the Chinese section below for testing, packaging, and runtime builds.
@@ -144,10 +146,12 @@ Tauri 会启动 Vite 开发服务器。启动过程会准备预览资源、可�
 ### 3. 生产构建与打包
 
 ```bash
-npm run build
+npm run package:mac   # 打包 macOS（.app / .dmg）
+npm run package:win   # 打包 Windows（.exe / .msi；非 Windows 需安装 cargo-xwin、nsis 与 x86_64-pc-windows-msvc 目标）
+npm run package:all   # 依次打包 macOS 与 Windows
 ```
 
-该命令先准备浏览器依赖、Pixi / Three.js 运行库，再执行 Tauri 构建。前端产物位于 `out/web/`，桌面安装包通常位于 `src-tauri/target/release/bundle/`。构建和签名需满足目标平台的 Tauri 要求。
+打包命令会先准备浏览器依赖、Pixi / Three.js 运行库，再执行 Tauri 构建。仅构建前端与运行库产物可运行 `npm run build`。前端产物位于 `out/web/`，桌面安装包通常位于 `src-tauri/target/release/bundle/`（交叉编译时位于 `src-tauri/target/<target>/release/bundle/`）。构建和签名需满足目标平台的 Tauri 要求。
 
 ### 4. 检查与测试
 
@@ -170,7 +174,7 @@ npm run build:threejs-runtime
 npm run build:runtimes
 ```
 
-预览用的生成文件位于 `src/main/preview/`。分发用的压缩运行库位于 `resources/runtimes/`。正常执行 `npm run build` 时会自动生成这些文件。
+预览用的生成文件位于 `src/main/preview/`。分发用的压缩运行库位于 `resources/runtimes/`。正常执行 `npm run build` 或 `npm run package:*` 时会自动生成这些文件。
 
 ### 6. 可选的 MP4 导出
 

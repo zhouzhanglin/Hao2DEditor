@@ -1,4 +1,9 @@
-import type { VatClipInfo, VatMetadata } from '@core/codec/vatBaker'
+import type { VatClipInfo, VatEvent, VatMetadata } from '@core/codec/vatBaker'
+
+export interface VatInstanceEvent extends VatEvent {
+  instanceIndex: number
+  clipName: string
+}
 
 export interface VatInstanceControllerOptions {
   /** 最大实例数（预先分配 GPU 缓冲大小，默认 256） */
@@ -9,6 +14,8 @@ export interface VatInstanceControllerOptions {
   defaultClip?: string
   /** 初始是否循环播放（默认 true） */
   loop?: boolean
+  /** 动画事件回调（每次 update 跨过事件帧时触发） */
+  onEvent?: ((event: VatInstanceEvent) => void) | null
 }
 
 /**
@@ -63,6 +70,10 @@ export class VatInstanceController {
   private readonly instLoop: Uint8Array
   private readonly instPaused: Uint8Array
   private readonly instVisible: Uint8Array
+  private readonly instStartEvents: Uint8Array
+  private readonly pendingEvents: VatInstanceEvent[] = []
+
+  onEvent: ((event: VatInstanceEvent) => void) | null = null
 
   private activeCount: number
   animDirty = true
@@ -73,6 +84,7 @@ export class VatInstanceController {
     this.metadata = metadata
     this.maxInstances = Math.max(1, Math.floor(options.maxInstances ?? 256))
     this.activeCount = Math.max(0, Math.min(this.maxInstances, Math.floor(options.count ?? 1)))
+    this.onEvent = options.onEvent ?? null
     this.clipNames = metadata.clips.map((clip) => clip.name)
     metadata.clips.forEach((clip, index) => this.clipIndexByName.set(clip.name, index))
 
@@ -95,6 +107,7 @@ export class VatInstanceController {
     this.instLoop = new Uint8Array(n).fill(options.loop === false ? 0 : 1)
     this.instPaused = new Uint8Array(n)
     this.instVisible = new Uint8Array(n).fill(1)
+    this.instStartEvents = new Uint8Array(n).fill(1)
 
     const defaultClipIdx =
       options.defaultClip && this.clipIndexByName.has(options.defaultClip)
@@ -165,6 +178,7 @@ export class VatInstanceController {
     this.instLoop[index] = loop ? 1 : 0
     this.instPaused[index] = 0
     this.instTime[index] = Math.max(0, startTime)
+    this.instStartEvents[index] = startTime <= 0 ? 1 : 0
     this.syncAnimSlot(index)
     this.animDirty = true
     return true
@@ -173,8 +187,15 @@ export class VatInstanceController {
   setTime(index: number, seconds: number): void {
     if (index < 0 || index >= this.maxInstances) return
     this.instTime[index] = Math.max(0, seconds)
+    this.instStartEvents[index] = 0
     this.syncAnimSlot(index)
     this.animDirty = true
+  }
+
+  /** 取出并清空上次调用以来触发的所有实例动画事件 */
+  takeEvents(): VatInstanceEvent[] {
+    if (this.pendingEvents.length === 0) return []
+    return this.pendingEvents.splice(0, this.pendingEvents.length)
   }
 
   setSpeed(index: number, speed: number): void {
@@ -213,9 +234,35 @@ export class VatInstanceController {
     for (let i = 0; i < this.activeCount; i++) {
       if (this.instPaused[i]) continue
       const clip = clips[this.instClip[i]]
-      if (!clip || clip.frameCount <= 1 || clip.duration <= 0) continue
+      if (!clip) continue
 
-      let next = this.instTime[i] + dt * this.instSpeed[i]
+      const step = dt * this.instSpeed[i]
+      const prev = this.instTime[i]
+      const raw = prev + step
+      const events = clip.events
+
+      if (events && events.length > 0 && step > 0) {
+        const startFlag = this.instStartEvents[i] !== 0
+        this.instStartEvents[i] = 0
+        const lo = startFlag ? -1e-9 : prev
+        const dur = clip.duration
+        if (this.instLoop[i] && dur > 0 && raw >= dur) {
+          this.emitRange(i, clip, events, lo, dur)
+          const cycles = Math.min(10000, Math.floor(raw / dur))
+          for (let c = 1; c < cycles; c++) {
+            this.emitRange(i, clip, events, -1e-9, dur)
+          }
+          this.emitRange(i, clip, events, -1e-9, raw % dur)
+        } else {
+          this.emitRange(i, clip, events, lo, Math.min(raw, dur))
+        }
+      } else if (step > 0) {
+        this.instStartEvents[i] = 0
+      }
+
+      if (clip.frameCount <= 1 || clip.duration <= 0) continue
+
+      let next = raw
       if (this.instLoop[i]) {
         next = ((next % clip.duration) + clip.duration) % clip.duration
       } else {
@@ -225,6 +272,31 @@ export class VatInstanceController {
       this.syncAnimSlot(i, clip)
     }
     this.animDirty = true
+  }
+
+  private emitRange(
+    instanceIndex: number,
+    clip: VatClipInfo,
+    events: readonly VatEvent[],
+    lo: number,
+    hi: number
+  ): void {
+    for (let k = 0; k < events.length; k++) {
+      const ev = events[k]
+      if (ev.time > lo && ev.time <= hi) {
+        const item: VatInstanceEvent = {
+          instanceIndex,
+          clipName: clip.name,
+          time: ev.time,
+          name: ev.name,
+          stringParam: ev.stringParam ?? '',
+          intParam: ev.intParam ?? 0,
+          floatParam: ev.floatParam ?? 0
+        }
+        this.pendingEvents.push(item)
+        this.onEvent?.(item)
+      }
+    }
   }
 
   private syncAnimSlot(index: number, clipOverride?: VatClipInfo): void {

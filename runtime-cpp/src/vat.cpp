@@ -101,6 +101,21 @@ VatAsset VatAsset::parse(const std::string &vatJson) {
                   static_cast<std::uint64_t>(clip.frameCount) <=
               asset.totalFrames,
           "VAT clip exceeds totalFrames");
+    if (c.contains("events") && c.at("events").is_array()) {
+      for (const auto &ev : c.at("events")) {
+        VatEvent item;
+        item.time = ev.at("time").get<double>();
+        item.name = ev.at("name").get<std::string>();
+        item.stringParam = ev.value("stringParam", std::string{});
+        item.intParam = ev.value("intParam", 0);
+        item.floatParam = ev.value("floatParam", 0.0);
+        clip.events.push_back(std::move(item));
+      }
+      std::stable_sort(clip.events.begin(), clip.events.end(),
+                       [](const VatEvent &a, const VatEvent &b) {
+                         return a.time < b.time;
+                       });
+    }
     asset.clips.push_back(std::move(clip));
   }
 
@@ -190,6 +205,7 @@ bool VatBatch::playClip(size_t index, size_t clipIndex, bool loop,
   st.loop = loop;
   st.paused = false;
   st.time = wrapOrClampTime(startTime, clips_[clipIndex].duration, loop);
+  st.startEvents = startTime <= 0.0;
   syncInstance(index);
   return true;
 }
@@ -198,6 +214,7 @@ void VatBatch::seek(size_t index, double seconds) {
   if (index >= instances_.size())
     return;
   auto &st = instances_[index];
+  st.startEvents = false;
   if (st.clip >= 0 && static_cast<size_t>(st.clip) < clips_.size()) {
     st.time = wrapOrClampTime(seconds,
                               clips_[static_cast<size_t>(st.clip)].duration,
@@ -260,11 +277,43 @@ void VatBatch::advance(double dt) {
         static_cast<size_t>(st.clip) >= clips_.size())
       continue;
     const auto &clip = clips_[static_cast<size_t>(st.clip)];
+    const double step = dt * st.speed;
+    const double prev = st.time;
+    const double raw = prev + step;
+    if (!clip.events.empty() && step > 0.0) {
+      auto emit = [&](double lo, double hi) {
+        auto first = std::upper_bound(
+            clip.events.begin(), clip.events.end(), lo,
+            [](double t, const VatEvent &ev) { return t < ev.time; });
+        for (; first != clip.events.end() && first->time <= hi; ++first)
+          events_.push_back({i, clip.name, *first});
+      };
+      const double lo = st.startEvents ? std::nextafter(0.0, -1.0) : prev;
+      st.startEvents = false;
+      if (st.loop && clip.duration > 0.0 && raw >= clip.duration) {
+        emit(lo, clip.duration);
+        const int cycles =
+            std::min(10000, static_cast<int>(std::floor(raw / clip.duration)));
+        for (int c = 1; c < cycles; ++c)
+          emit(-1.0, clip.duration);
+        emit(-1.0, std::fmod(raw, clip.duration));
+      } else {
+        emit(lo, std::min(raw, clip.duration));
+      }
+    } else if (step > 0.0) {
+      st.startEvents = false;
+    }
     if (clip.duration > 0.0) {
-      st.time = wrapOrClampTime(st.time + dt * st.speed, clip.duration, st.loop);
+      st.time = wrapOrClampTime(raw, clip.duration, st.loop);
     }
     syncInstance(i);
   }
+}
+
+std::vector<VatInstanceEvent> VatBatch::takeEvents() {
+  std::vector<VatInstanceEvent> out;
+  out.swap(events_);
+  return out;
 }
 
 } // namespace hao2d

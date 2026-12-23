@@ -20,12 +20,27 @@ struct VatSubmesh {
   std::vector<std::uint32_t> indices;
 };
 
+struct VatEvent {
+  double time = 0.0;
+  std::string name;
+  std::string stringParam;
+  int intParam = 0;
+  double floatParam = 0.0;
+};
+
+struct VatInstanceEvent {
+  size_t instanceIndex = 0;
+  std::string clipName;
+  VatEvent event;
+};
+
 struct VatClip {
   std::string name;
   int startFrame = 0;
   int frameCount = 1;
   double duration = 0.0;
   double fps = 30.0;
+  std::vector<VatEvent> events;
 };
 
 struct VatAsset {
@@ -65,12 +80,14 @@ class VatBatch {
     double speed = 1.0;
     bool loop = true;
     bool paused = false;
+    bool startEvents = true;
     float alpha = 1.0f;
   };
 
   std::vector<VatClip> clips_;
   std::vector<InstanceState> instances_;
   std::vector<float> params_;
+  std::vector<VatInstanceEvent> events_;
 
   void syncInstance(size_t index);
 
@@ -95,6 +112,7 @@ public:
   int activeClip(size_t index) const;
 
   void advance(double dt);
+  std::vector<VatInstanceEvent> takeEvents();
 
   // 4 floats per instance: (startFrame, frameCount, localFrame, alpha).
   const std::vector<float> &animParams() const { return params_; }

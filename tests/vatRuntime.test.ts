@@ -61,4 +61,36 @@ describe('VAT GPU Instancing 运行时控制器', () => {
     expect(pixiBundle).toContain('createVatInstanced')
     expect(pixiBundle).toContain('PixiVatInstancedView')
   })
+
+  it('烘焙并派发多实例动画事件（含 0 时刻事件、参数与循环回卷）', () => {
+    const { asset } = compileDocument(createSampleDocument())
+    asset.animations[0].events = [
+      { time: 0, name: 'start', stringParam: 's0', intParam: 1, floatParam: 0.5 },
+      { time: 0.4, name: 'footstep', stringParam: 'left', intParam: 2, floatParam: 1.25 }
+    ]
+    const { metadata } = bakeSkeletonVat(asset, { sampleFps: 30 })
+    expect(metadata.clips[0].events?.length).toBe(2)
+
+    const seen: string[] = []
+    const ctrl = new VatInstanceController(metadata, {
+      maxInstances: 4,
+      count: 2,
+      onEvent: (ev) => seen.push(`${ev.instanceIndex}:${ev.name}:${ev.stringParam}`)
+    })
+    ctrl.play(0, metadata.clips[0].name, true, 0)
+    ctrl.play(1, metadata.clips[0].name, false, 0.2)
+
+    ctrl.update(0.45)
+    expect(seen).toEqual(['0:start:s0', '0:footstep:left', '1:footstep:left'])
+    const batch = ctrl.takeEvents()
+    expect(batch.length).toBe(3)
+    expect(batch[1].intParam).toBe(2)
+    expect(batch[1].floatParam).toBeCloseTo(1.25)
+    expect(ctrl.takeEvents()).toEqual([])
+
+    seen.length = 0
+    ctrl.update(metadata.clips[0].duration)
+    // 实例 0 循环回卷再次触发 start 与 footstep；实例 1 已停在末尾不再触发
+    expect(seen).toEqual(['0:start:s0', '0:footstep:left'])
+  })
 })

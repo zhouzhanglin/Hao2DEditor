@@ -4,7 +4,7 @@ import type { VatMetadata } from '@core/codec/vatBaker'
 import { BlendMode } from '@core/model/types'
 import { RUNTIME_PPU } from '@core/codec/runtimeSkeJson'
 import { VatInstanceController, parseVatMetadata } from './vatInstanceCore'
-import type { VatInstanceControllerOptions } from './vatInstanceCore'
+import type { VatInstanceControllerOptions, VatInstanceEvent } from './vatInstanceCore'
 
 export type PixiVatTextureInput = Texture | Uint8Array | Blob | string | HTMLImageElement | ImageBitmap
 
@@ -322,6 +322,18 @@ export class PixiVatInstancedView {
 
   get clips(): string[] {
     return this.controller.clipNames
+  }
+
+  get onEvent(): ((event: VatInstanceEvent) => void) | null {
+    return this.controller.onEvent
+  }
+
+  set onEvent(fn: ((event: VatInstanceEvent) => void) | null) {
+    this.controller.onEvent = fn
+  }
+
+  takeEvents(): VatInstanceEvent[] {
+    return this.controller.takeEvents()
   }
 
   setCount(next: number): void {

@@ -3,7 +3,7 @@ import type { VatMetadata } from '@core/codec/vatBaker'
 import { BlendMode } from '@core/model/types'
 import { RUNTIME_PPU } from '@core/codec/runtimeSkeJson'
 import { VatInstanceController, parseVatMetadata } from './vatInstanceCore'
-import type { VatInstanceControllerOptions } from './vatInstanceCore'
+import type { VatInstanceControllerOptions, VatInstanceEvent } from './vatInstanceCore'
 import { loadThreeTextures } from './threejsView'
 import type { PageInput } from './threejsView'
 
@@ -355,6 +355,18 @@ export class ThreeVatInstancedView {
   setTint(index: number, r: number, g: number, b: number, a = 1): void {
     this.controller.setTint(index, r, g, b, a)
     this.colorAttr.needsUpdate = true
+  }
+
+  get onEvent(): ((event: VatInstanceEvent) => void) | null {
+    return this.controller.onEvent
+  }
+
+  set onEvent(fn: ((event: VatInstanceEvent) => void) | null) {
+    this.controller.onEvent = fn
+  }
+
+  takeEvents(): VatInstanceEvent[] {
+    return this.controller.takeEvents()
   }
 
   update(dt: number): void {

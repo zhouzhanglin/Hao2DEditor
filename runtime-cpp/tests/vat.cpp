@@ -47,8 +47,27 @@ int main() {
         ]
       },
       "clips": [
-        { "name": "idle", "startFrame": 0, "frameCount": 10, "duration": 0.9, "fps": 10 },
-        { "name": "run", "startFrame": 10, "frameCount": 6, "duration": 0.5, "fps": 10 }
+        {
+          "name": "idle",
+          "startFrame": 0,
+          "frameCount": 10,
+          "duration": 0.9,
+          "fps": 10,
+          "events": [
+            { "time": 0.0, "name": "start", "stringParam": "s0", "intParam": 1, "floatParam": 0.5 },
+            { "time": 0.45, "name": "step", "stringParam": "left", "intParam": 2, "floatParam": 1.25 }
+          ]
+        },
+        {
+          "name": "run",
+          "startFrame": 10,
+          "frameCount": 6,
+          "duration": 0.5,
+          "fps": 10,
+          "events": [
+            { "time": 0.5, "name": "finish", "stringParam": "", "intParam": 9, "floatParam": 0.0 }
+          ]
+        }
       ]
     })JSON";
 
@@ -80,9 +99,25 @@ int main() {
             "instance 0 mid idle");
     require(near(p[4], 10.0) && near(p[5], 6.0) && near(p[6], 5.0) && near(p[7], 0.5),
             "instance 1 clamped end of run");
+    const auto ev1 = batch.takeEvents();
+    require(ev1.size() == 3, "expected 3 events on first advance");
+    require(ev1[0].instanceIndex == 0 && ev1[0].event.name == "start" &&
+                ev1[0].event.stringParam == "s0" && ev1[0].event.intParam == 1,
+            "event 0");
+    require(ev1[1].instanceIndex == 0 && ev1[1].event.name == "step" &&
+                ev1[1].event.stringParam == "left" && near(ev1[1].event.floatParam, 1.25),
+            "event 1");
+    require(ev1[2].instanceIndex == 1 && ev1[2].clipName == "run" &&
+                ev1[2].event.name == "finish" && ev1[2].event.intParam == 9,
+            "event 2");
+    require(batch.takeEvents().empty(), "takeEvents clears queue");
 
     batch.advance(0.9);
     require(near(batch.animParams()[2], 4.5), "instance 0 looped idle");
+    const auto ev2 = batch.takeEvents();
+    require(ev2.size() == 2 && ev2[0].event.name == "start" &&
+                ev2[1].event.name == "step",
+            "looped events for instance 0 only");
 
     bool threw = false;
     try {

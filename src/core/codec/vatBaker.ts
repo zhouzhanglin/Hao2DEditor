@@ -23,6 +23,14 @@ export interface VatSubmesh {
   indices: number[]
 }
 
+export interface VatEvent {
+  time: number
+  name: string
+  stringParam: string
+  intParam: number
+  floatParam: number
+}
+
 export interface VatClipInfo {
   name: string
   /** 在 VAT 贴图中的起始行（0-based，自顶向下） */
@@ -33,6 +41,8 @@ export interface VatClipInfo {
   duration: number
   /** 实际采样帧率 */
   fps: number
+  /** 动画事件关键帧（按 time 升序；无事件时可省略） */
+  events?: VatEvent[]
 }
 
 export interface VatMetadata {
@@ -339,13 +349,25 @@ export function bakeSkeletonVat(asset: RuntimeAsset, options: VatBakeOptions = {
         }
       }
 
-      clips.push({
+      const clipInfo: VatClipInfo = {
         name: anim.name,
         startFrame,
         frameCount,
         duration: round6(duration),
         fps: sampleFps
-      })
+      }
+      if (anim.events && anim.events.length > 0) {
+        clipInfo.events = anim.events
+          .map((ev) => ({
+            time: round6(ev.time),
+            name: ev.name,
+            stringParam: ev.stringParam ?? '',
+            intParam: ev.intParam ?? 0,
+            floatParam: ev.floatParam ?? 0
+          }))
+          .sort((a, b) => a.time - b.time)
+      }
+      clips.push(clipInfo)
     }
   }
 

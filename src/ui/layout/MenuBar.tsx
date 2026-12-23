@@ -92,6 +92,12 @@ function exportActions() {
       hint: t('导出运行时数据 + three.js 版运行库（hao2d-three.js，只含 hao2d，需宿主提供 three）与示例页，可在导出弹窗里预览')
     },
     {
+      command: 'project:exportBaked',
+      label: t('导出烘焙动画'),
+      icon: Package,
+      hint: t('将骨骼动画烘焙为顶点动画贴图（VAT，RGBA8 16-bit 编码）+ 静态网格元数据与图集，适用于 GPU Instancing')
+    },
+    {
       command: 'project:exportVideo',
       label: t('导出视频'),
       icon: Film,

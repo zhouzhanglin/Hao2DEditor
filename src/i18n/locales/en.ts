@@ -85,6 +85,29 @@ export const en: Record<string, string> = {
   '导出给 Unity 的 .hao2d + 图集 png + 材质 (Ctrl+Shift+E)': 'Export .hao2d for Unity + atlas png + materials (Ctrl+Shift+E)',
   '导出 Spine': 'Export Spine',
   '导出 Three.js': 'Export Three.js',
+  '导出烘焙动画': 'Export Baked Animation',
+  '导出烘焙动画 (GPU Instancing)': 'Export Baked Animation (GPU Instancing)',
+  '将骨骼动画烘焙为顶点动画贴图（VAT，RGBA8 16-bit 编码）+ 静态网格元数据与图集，适用于 GPU Instancing':
+    'Bake skeletal animations into Vertex Animation Textures (VAT, RGBA8 16-bit) + static mesh metadata and atlas for GPU Instancing',
+  '烘焙帧率': 'Bake FPS',
+  '文件夹，把每个骨架的动画逐帧烘焙为 RGBA8 16-bit 顶点位置贴图（VAT），产物：':
+    'folder, baking each skeleton into RGBA8 16-bit Vertex Animation Textures (VAT): ',
+  '已导出烘焙动画到 {0}/（{1} 个骨架 · {2} 帧 · {3}）':
+    'Exported baked animation to {0}/ ({1} skeletons · {2} frames · {3})',
+  '已导出烘焙动画到 {0}/（{1} 帧 · {2}）':
+    'Exported baked animation to {0}/ ({1} frames · {2})',
+  '{0}（有 {1} 条提示）': '{0} ({1} warnings)',
+  '预览已启动（GPU Instancing）：手机扫码，或访问 {0}':
+    'Preview started (GPU Instancing): scan the QR code or open {0}',
+  '在浏览器里用 GPU Instancing 预览烘焙后的 VAT 动画（可切换实例数量 1~1000 实时查看效果与帧率）':
+    'Preview the baked VAT animation with GPU Instancing in a browser (switch instance count 1–1000 with live FPS)',
+  '骨架包含遮罩（Clipping）附件：静态 VAT 网格不支持动态裁剪，已跳过遮罩':
+    'Skeleton contains Clipping attachments: static VAT meshes do not support dynamic clipping; skipped.',
+  '骨架包含嵌套子骨架（Armature）附件：VAT 仅烘焙当前骨架自身几何':
+    'Skeleton contains nested Armature attachments: VAT bakes only the current skeleton geometry.',
+  '动画包含绘制顺序（drawOrder）关键帧：静态 VAT 网格将沿用默认绘制顺序':
+    'Animation contains drawOrder keyframes: static VAT meshes keep the default draw order.',
+  '当前骨架没有可烘焙的可见网格顶点': 'Current skeleton has no visible mesh vertices to bake.',
   '导出运行时数据 + three.js 版运行库（hao2d-three.js，只含 hao2d，需宿主提供 three）与示例页，可在导出弹窗里预览':
     'Export runtime data + the three.js-side runtime (hao2d-three.js, hao2d only; host provides three) and a demo page; preview it in the export dialog',
   '预览已启动（{0} 运行时）：手机扫码，或访问 {1}':
@@ -2077,6 +2100,8 @@ export const en: Record<string, string> = {
   '已删除事件帧「{0}」': 'Deleted event frame "{0}"',
 
   // 导出 / 撤销
+  'mode 只能是 runtime / unity / spine / threejs / baked，收到 {0}':
+    'mode must be runtime / unity / spine / threejs / baked, got {0}',
   'mode 只能是 runtime / unity / spine / threejs，收到 {0}':
     'mode must be runtime / unity / spine / threejs; received {0}',
   'mode 只能是 runtime / unity / spine，收到 {0}':

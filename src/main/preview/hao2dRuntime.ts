@@ -10,6 +10,8 @@ import { SkeletonView } from '@render/skeletonView'
 import { Hao2dViewCore } from './hao2dViewCore'
 import type { Hao2dRenderAdapter, NestedChildLayer } from './hao2dViewCore'
 export { RUNTIME_VERSION } from './runtimeVersion'
+export { createPixiVatInstanced as createVatInstanced, PixiVatInstancedView } from './pixiVat'
+export type { PixiVatInput, PixiVatPageInput, PixiVatTextureInput } from './pixiVat'
 
 /**
  * hao2d 的 pixi 运行库（预览页与 `resources/runtimes/hao2d-pixi.js` 共用）。

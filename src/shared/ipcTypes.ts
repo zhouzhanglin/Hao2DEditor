@@ -162,6 +162,7 @@ export type MenuCommand =
   | 'project:exportHao2d'
   | 'project:exportSpine'
   | 'project:exportThreejs'
+  | 'project:exportBaked'
   | 'project:exportVideo'
   | 'edit:undo'
   | 'edit:redo'
@@ -205,8 +206,8 @@ export type PreviewLocale = 'zh-CN' | 'en'
 
 /** 交给主进程起「在线预览」的整份会话数据 */
 export interface SpinePreviewSession {
-  /** 运行库类型：spine（官方运行时）/ hao2d（pixi 运行库）/ threejs（three.js 运行库） */
-  kind?: 'spine' | 'hao2d' | 'threejs'
+  /** 运行库类型：spine（官方运行时）/ hao2d（pixi 运行库）/ threejs（three.js 运行库）/ vat（GPU Instancing 烘焙动画） */
+  kind?: 'spine' | 'hao2d' | 'threejs' | 'vat'
   /** 页面标题（项目名） */
   title: string
   /** 预览页 UI 语言；缺省按简中 */
@@ -215,9 +216,9 @@ export interface SpinePreviewSession {
   skeletons: SpinePreviewSkeleton[]
 }
 
-/** 导出运行时预览会话：数据与 spine 预览完全一致（页 + 各骨架 ske/atlas 文本），只是渲染运行库换成 hao2d 的 pixi 运行库 */
+/** 导出运行时预览会话：数据与 spine 预览完全一致（页 + 各骨架 ske/atlas 文本），只是渲染运行库换成 hao2d 的 pixi 运行库（Native 预览也支持 vat） */
 export interface Hao2dPreviewSession {
-  kind: 'hao2d'
+  kind: 'hao2d' | 'vat'
   title: string
   /** 预览页 UI 语言；缺省按简中 */
   locale?: PreviewLocale
@@ -225,9 +226,9 @@ export interface Hao2dPreviewSession {
   skeletons: SpinePreviewSkeleton[]
 }
 
-/** three.js 运行库预览会话：与 hao2d 预览同一份数据，页面加载 threejs-runtime.js */
+/** three.js 运行库预览会话：与 hao2d 预览同一份数据，页面加载 threejs-runtime.js（含 VAT GPU Instancing 预览） */
 export interface ThreejsPreviewSession {
-  kind: 'threejs'
+  kind: 'threejs' | 'vat'
   title: string
   /** 预览页 UI 语言；缺省按简中 */
   locale?: PreviewLocale

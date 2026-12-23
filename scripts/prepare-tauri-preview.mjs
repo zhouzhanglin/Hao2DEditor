@@ -12,6 +12,6 @@ const typescript = await readFile(new URL('previewI18n.ts', source), 'utf8')
 const { code } = await transform(typescript, { loader: 'ts', format: 'esm' })
 const { localizePreview } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
 await mkdir(target, { recursive: true })
-for (const name of ['page.html', 'page-hao2d.html', 'page-threejs.html', 'app.js', 'hao2dApp.js', 'threejsApp.js']) {
+for (const name of ['page.html', 'page-hao2d.html', 'page-threejs.html', 'page-vat.html', 'app.js', 'hao2dApp.js', 'threejsApp.js', 'vatApp.js']) {
   await writeFile(new URL(name, target), localizePreview(await readFile(new URL(name, source), 'utf8'), 'en'))
 }

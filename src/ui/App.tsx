@@ -606,6 +606,9 @@ export default function App() {
         case 'project:exportThreejs':
           setExportMode('threejs')
           return
+        case 'project:exportBaked':
+          setExportMode('baked')
+          return
         case 'project:exportVideo':
           setVideoExportOpen(true)
           return

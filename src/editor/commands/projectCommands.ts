@@ -20,6 +20,7 @@ import {
   writeRuntimeExport,
   writeThreejsExport
 } from '../services/exportService'
+import { writeBakedVatExport } from '../services/vatExport'
 import { writeSpineExport } from '../services/spineExport'
 import { clearWeightClipboard, renameSkin } from './authoringCommands'
 import { keyEventFrame } from './animationCommands'
@@ -684,17 +685,18 @@ export function registerProjectCommands(): void {
       name: 'exportProject',
       title: '导出工程',
       description:
-        '把工程导出到磁盘（**不弹对话框**）。runtime = 自定义运行时数据，unity = .hao2d + 图集 + 材质，spine = Spine 4.3 的 json + atlas + 图集页，threejs = 运行时数据 + three.js 版运行库（只含 hao2d，需宿主提供 three）+ 示例页。目录不传则用工程文件所在目录',
+        '把工程导出到磁盘（**不弹对话框**）。runtime = 自定义运行时数据，unity = .hao2d + 图集 + 材质，spine = Spine 4.3 的 json + atlas + 图集页，threejs = 运行时数据 + three.js 版运行库（只含 hao2d，需宿主提供 three）+ 示例页，baked = GPU Instancing 烘焙顶点动画贴图（VAT）+ 静态网格元数据与图集。目录不传则用工程文件所在目录',
       args: {
         mode: {
           type: 'string',
           description: '导出目标',
-          values: ['runtime', 'unity', 'spine', 'threejs'],
+          values: ['runtime', 'unity', 'spine', 'threejs', 'baked'],
           default: 'runtime'
         },
         dir: { type: 'string', description: '输出目录（绝对路径）；不传 = 工程文件所在目录' },
         scale: { type: 'number', description: '图集缩放，默认用工程里记的值或 1' },
         maxSize: { type: 'number', description: '单页最大边长，默认 2048' },
+        sampleFps: { type: 'number', description: '仅 baked 模式有效：烘焙采样帧率（默认取骨架帧率）' },
         skeletons: { type: 'array', description: '要导出的骨架下标数组；不传 = 当前骨架' },
         atlasScope: {
           type: 'string',
@@ -708,8 +710,14 @@ export function registerProjectCommands(): void {
     },
     async (args) => {
       const rawMode = optText(args, 'mode') ?? 'runtime'
-      if (rawMode !== 'runtime' && rawMode !== 'unity' && rawMode !== 'spine' && rawMode !== 'threejs') {
-        throw new Error(t('mode 只能是 runtime / unity / spine / threejs，收到 {0}', rawMode))
+      if (
+        rawMode !== 'runtime' &&
+        rawMode !== 'unity' &&
+        rawMode !== 'spine' &&
+        rawMode !== 'threejs' &&
+        rawMode !== 'baked'
+      ) {
+        throw new Error(t('mode 只能是 runtime / unity / spine / threejs / baked，收到 {0}', rawMode))
       }
       const mode = rawMode
       const store = useProjectStore.getState()
@@ -735,6 +743,7 @@ export function registerProjectCommands(): void {
       if (plan.skeletons.length === 0) throw new Error(t('没有可导出的骨架'))
 
       const atlasTxt = useSettingsStore.getState().spineAtlasTxt
+      const sampleFps = optNum(args, 'sampleFps')
       const result =
         mode === 'spine'
           ? await writeSpineExport(dir, plan, { atlasTxt })
@@ -742,7 +751,9 @@ export function registerProjectCommands(): void {
             ? await writeHao2dExport(dir, plan)
             : mode === 'threejs'
               ? await writeThreejsExport(dir, plan)
-              : await writeRuntimeExport(dir, plan)
+              : mode === 'baked'
+                ? await writeBakedVatExport(dir, plan, { sampleFps })
+                : await writeRuntimeExport(dir, plan)
       if (!result.ok) throw new Error(result.message)
       return {
         changed: false,

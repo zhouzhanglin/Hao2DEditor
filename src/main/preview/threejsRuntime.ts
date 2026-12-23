@@ -11,6 +11,8 @@ import type { NestedLayerView, PageInput, ThreeTextureStore } from './threejsVie
 import { Hao2dViewCore } from './hao2dViewCore'
 import type { Hao2dRenderAdapter, NestedChildLayer } from './hao2dViewCore'
 export { RUNTIME_VERSION } from './runtimeVersion'
+export { createThreeVatInstanced as createVatInstanced, ThreeVatInstancedView } from './threejsVat'
+export type { ThreeVatInput, VatTextureInput } from './threejsVat'
 
 /**
  * three.js 版 Hao2D 运行库（由 `scripts/build-threejs-runtime.mjs` 打成 IIFE，

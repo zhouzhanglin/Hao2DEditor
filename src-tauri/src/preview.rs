@@ -223,6 +223,25 @@ fn assets(session: Session, page_bytes: Vec<Vec<u8>>, prefix: &str, rev: u64) ->
                 },
             )
         }
+        "vat" => {
+            insert(
+                "threejs-runtime.js",
+                JS,
+                bytes::Bytes::from_static(asset!("threejsRuntime.generated.js")),
+            );
+            (
+                if en {
+                    english!("page-vat.html")
+                } else {
+                    asset!("page-vat.html")
+                },
+                if en {
+                    english!("vatApp.js")
+                } else {
+                    asset!("vatApp.js")
+                },
+            )
+        }
         _ => {
             insert(
                 "spine-core.js",
@@ -381,6 +400,7 @@ pub async fn start(current: &mut Option<Server>, session: Value) -> Result<Value
 pub fn write_native(pending: Pending, root: &std::path::Path) -> Result<()> {
     std::fs::create_dir_all(root)?;
     let locale = pending.session.locale.clone();
+    let is_vat = pending.session.kind == "vat";
     let mut pages = Vec::new();
     for (index, (meta, bytes)) in pending
         .session
@@ -395,22 +415,61 @@ pub fn write_native(pending: Pending, root: &std::path::Path) -> Result<()> {
             .and_then(|s| s.to_str())
             .filter(|s| matches!(*s, "png" | "jpg" | "jpeg" | "webp"))
             .unwrap_or("png");
-        let file = format!("page{index}.{ext}");
+        let safe_name = is_vat
+            && !meta.name.is_empty()
+            && !meta.name.contains('/')
+            && !meta.name.contains('\\')
+            && meta.name != "."
+            && meta.name != "..";
+        let file = if safe_name {
+            meta.name.clone()
+        } else {
+            format!("page{index}.{ext}")
+        };
         std::fs::write(root.join(&file), bytes)?;
         pages.push(serde_json::json!({"name": meta.name, "file": file}));
     }
     let mut skeletons = Vec::new();
     for (index, entry) in pending.session.skeletons.into_iter().enumerate() {
-        let json_file = format!("s{index}.json");
-        let atlas_file = format!("a{index}.json");
-        std::fs::write(root.join(&json_file), entry.json)?;
-        std::fs::write(root.join(&atlas_file), entry.atlas)?;
-        skeletons.push(serde_json::json!({
-            "id": entry.id, "name": entry.name, "jsonFile": json_file, "atlasFile": atlas_file,
-            "animations": entry.animations, "skins": entry.skins,
-            "defaultAnimation": entry.default_animation, "defaultSkin": entry.default_skin,
-            "nested": entry.nested
-        }));
+        if is_vat {
+            let vat_file = format!("s{index}.vat.json");
+            // hao_runner 加载 VAT 图集主纹理时默认 flipY = true（OpenGL 底朝上），
+            // 而导出 vat.json 的 UV 为顶朝下口径，这里仅在写入临时预览文件时翻转 V 轴以对齐。
+            let vat_text = match serde_json::from_str::<Value>(&entry.json) {
+                Ok(mut parsed) => {
+                    if let Some(uvs) = parsed
+                        .get_mut("mesh")
+                        .and_then(|m| m.get_mut("uvs"))
+                        .and_then(|u| u.as_array_mut())
+                    {
+                        for pair in uvs.chunks_mut(2) {
+                            if let Some(v) = pair.get(1).and_then(|n| n.as_f64()) {
+                                pair[1] = json!(1.0 - v);
+                            }
+                        }
+                    }
+                    serde_json::to_string(&parsed)?
+                }
+                Err(_) => entry.json,
+            };
+            std::fs::write(root.join(&vat_file), vat_text)?;
+            skeletons.push(serde_json::json!({
+                "id": entry.id, "name": entry.name, "vatFile": vat_file,
+                "animations": entry.animations, "skins": entry.skins,
+                "defaultAnimation": entry.default_animation, "defaultSkin": entry.default_skin
+            }));
+        } else {
+            let json_file = format!("s{index}.json");
+            let atlas_file = format!("a{index}.json");
+            std::fs::write(root.join(&json_file), entry.json)?;
+            std::fs::write(root.join(&atlas_file), entry.atlas)?;
+            skeletons.push(serde_json::json!({
+                "id": entry.id, "name": entry.name, "jsonFile": json_file, "atlasFile": atlas_file,
+                "animations": entry.animations, "skins": entry.skins,
+                "defaultAnimation": entry.default_animation, "defaultSkin": entry.default_skin,
+                "nested": entry.nested
+            }));
+        }
     }
     std::fs::write(
         root.join("preview.json"),

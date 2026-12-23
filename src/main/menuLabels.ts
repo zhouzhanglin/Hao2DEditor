@@ -30,6 +30,7 @@ export interface MenuLabels {
   exportHao2d: string
   exportSpine: string
   exportThreejs: string
+  exportBaked: string
   exportVideo: string
   closeWindow: string
   quit: string
@@ -76,6 +77,7 @@ const ZH: MenuLabels = {
   exportHao2d: '导出 Unity…',
   exportSpine: '导出 Spine…',
   exportThreejs: '导出 Three.js 运行库…',
+  exportBaked: '导出烘焙动画 (GPU Instancing)…',
   exportVideo: '导出视频…',
   closeWindow: '关闭窗口',
   quit: '退出',
@@ -122,6 +124,7 @@ const EN: MenuLabels = {
   exportHao2d: 'Export Unity…',
   exportSpine: 'Export Spine…',
   exportThreejs: 'Export Three.js Runtime…',
+  exportBaked: 'Export Baked Animation (VAT)…',
   exportVideo: 'Export Video…',
   closeWindow: 'Close Window',
   quit: 'Quit',

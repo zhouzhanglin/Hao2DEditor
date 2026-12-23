@@ -870,7 +870,7 @@ export async function readPageBytes(
  * 返回数组与 `plan.pageFiles` 对齐：`undefined` 表示已由原生复制写好，
  * 空字节表示该页读取/复制失败，其余为需要批量写入的字节。
  */
-async function prepareWritePages(
+export async function prepareWritePages(
   plan: RuntimeExportPlan,
   encoded: readonly Uint8Array[],
   outDir: string
@@ -1023,7 +1023,7 @@ export function listFiles(names: readonly string[]): string {
 }
 
 /** 告警去重（多骨架会重复报同一类差异） */
-function uniqueWarnings(list: readonly string[]): string[] {
+export function uniqueWarnings(list: readonly string[]): string[] {
   const seen = new Set<string>()
   const out: string[] = []
   for (const item of list) {

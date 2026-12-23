@@ -17,7 +17,16 @@ const env = vi.hoisted(() => ({
   /** 被登记为资源根的目录（缩略图走 hao2d-file:// 协议读文件的前提） */
   assetRoots: [] as string[],
   /** 图片 URL 缓存被释放的次数（新建项目 / 导入资源会顺带清掉上一份图片） */
-  imageCacheReleases: 0
+  imageCacheReleases: 0,
+  /** Hao2D Editor 全局共享 AI 文档路径（供工程 AGENT.md 引用） */
+  sharedAiDocs: {
+    docsDir: '/app-data/com.hao2d.editor/ai',
+    commandApiPath: '/app-data/com.hao2d.editor/ai/hao2d-ai-command-api.md',
+    playbookPath: '/app-data/com.hao2d.editor/ai/hao2d-ai-playbook.md',
+    serverInfoPath: '/app-data/com.hao2d.editor/command-server.json',
+    skillsDir: '/app/resources/skills',
+    skillPath: '/app/resources/skills/hao2d-skeletal-animation/SKILL.md'
+  }
 }))
 
 vi.mock('@editor/platform', async (importOriginal) => {
@@ -50,8 +59,8 @@ vi.mock('@editor/platform', async (importOriginal) => {
         env.assetRoots.push(dir)
       },
       pickFiles: async () => [],
-      /** AI 连接信息：openProjectAt / saveProject 写 server.json 前会问主进程（这里返回「没在跑」） */
-      aiMcpInfo: async () => ({ ok: true, data: { running: false } }),
+      /** AI 共享文档与服务发现路径：openProjectAt / saveProject 写 AGENT.md 时调用 */
+      aiSharedDocs: async () => ({ ok: true, data: { ...env.sharedAiDocs } }),
       /** 新建项目 / 导入时会释放图片 URL 缓存（这里没有真的 URL 缓存，记个次数就够） */
       releaseImageCache: () => {
         env.imageCacheReleases++
@@ -126,18 +135,36 @@ describe('打开工程', () => {
     expect(env.recents[0]).toBe('/proj/hero.hao2dproj')
   })
 
-  it('打开工程后把 AI 陪伴文件写进工程 ai/ 子目录（文档 + 手册；服务没跑则不写 server.json）', async () => {
+  it('打开工程后在工程根目录生成 AGENT.md 指向共享文档，且不再创建 ai/ 子目录', async () => {
     const sample = createSampleDocument()
     env.files.set('/proj/hero.hao2dproj', serializeDocument(sample))
 
     const result = await openProjectAt('/proj/hero.hao2dproj')
 
     expect(result.ok).toBe(true)
-    // 文档与手册来自 docs/*.md 的构建期内联（@shared/aiGuides），断言真实内容的特征串
-    expect(env.files.get('/proj/ai/hao2d-ai-command-api.md')).toContain('Hao2DEditor')
-    expect(env.files.get('/proj/ai/hao2d-ai-playbook.md')).toContain('动画制作手册')
-    // 命令服务没在跑（aiMcpInfo running=false）：连接信息不写，避免留下失效 token
-    expect(env.files.has('/proj/ai/hao2d-ai-server.json')).toBe(false)
+    const agentDoc = env.files.get('/proj/AGENT.md') ?? ''
+    expect(agentDoc).toContain('hero.hao2dproj')
+    expect(agentDoc).toContain(env.sharedAiDocs.commandApiPath)
+    expect(agentDoc).toContain(env.sharedAiDocs.playbookPath)
+    expect(agentDoc).toContain(env.sharedAiDocs.skillPath)
+    expect(agentDoc).toContain(env.sharedAiDocs.skillsDir)
+    expect(agentDoc).toContain(env.sharedAiDocs.serverInfoPath)
+    // 不再向每个工程复制 ai/ 目录下的文档或 server.json
+    expect([...env.files.keys()].some((path) => path.startsWith('/proj/ai/'))).toBe(false)
+  })
+
+  it('每次打开工程都会重新生成 AGENT.md（覆盖旧内容，反映最新共享路径）', async () => {
+    const sample = createSampleDocument()
+    env.files.set('/proj/hero.hao2dproj', serializeDocument(sample))
+    env.files.set('/proj/AGENT.md', 'stale agent content from another machine')
+
+    const result = await openProjectAt('/proj/hero.hao2dproj')
+
+    expect(result.ok).toBe(true)
+    const agentDoc = env.files.get('/proj/AGENT.md') ?? ''
+    expect(agentDoc).not.toContain('stale agent content')
+    expect(agentDoc).toContain(env.sharedAiDocs.playbookPath)
+    expect(agentDoc).toContain(env.sharedAiDocs.serverInfoPath)
   })
 
   it('打开工程时登记工程目录与图片目录（资源面板缩略图靠它才能读文件）', async () => {

@@ -233,6 +233,7 @@ pub async fn start(app: AppHandle) -> Result<Server> {
             "port":port,"token":token,"url":url,"file":discovery,"instructions":NOTICE
         }))?,
     )?;
+    let _ = crate::ai_clients::shared_docs(&app);
     let access = Arc::new(Access {
         app,
         token,

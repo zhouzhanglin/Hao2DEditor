@@ -1,7 +1,6 @@
 import { getPlatform, baseName, dirName, joinPath, stripExtension } from '../platform'
 import { t } from '@i18n'
 import { AI_TRANSPORT_NOTICE } from '@shared/commandTypes'
-import { AI_COMMAND_API_DOC, AI_PLAYBOOK } from '@shared/aiGuides'
 import type { Platform } from '../platform'
 import {
   parseProject,
@@ -29,10 +28,9 @@ import { useModeStore } from '../store/modeStore'
 import { useSelectionStore } from '../store/selectionStore'
 import { useTimelineStore } from '../store/timelineStore'
 import { useToolStore } from '../store/toolStore'
-import { useSettingsStore } from '../store/settingsStore'
 import { getActiveScene } from '../activeScene'
 import { releaseDocumentAssets } from './assetCache'
-import type { BatchFile, SkillInfo, SkillTargetState } from '@shared/ipcTypes'
+import type { SharedAiDocsInfo } from '@shared/ipcTypes'
 
 export interface IoResult {
   ok: boolean
@@ -276,189 +274,64 @@ export async function openProject(): Promise<IoResult> {
  * 因此不需要回滚逻辑，也不会出现「打开失败但工程已被清空」的情况。
  */
 /**
- * 把 AI 接入所需的「说明书 + 手册 + 连接信息」写出到工程目录的 **ai/ 子目录**：
- * - hao2d-ai-command-api.md：命令接口文档（让 AI 工具开箱即用地知道怎么调，免配置、免 MCP）
- * - hao2d-ai-playbook.md：动画制作手册（坐标/单位约定、工作循环、食谱、常见坑）
- * - hao2d-ai-server.json：当前命令服务的 url + token（每次保存/打开刷新，保证与服务实况一致；
- *   url 本身跨重启已稳定，见 main/commandServer.ts 的固定端口 + 持久化 token）
+ * 在工程根目录生成 / 刷新 `AGENT.md`，指向 Hao2D Editor 全局共享的 AI 文档、Skill
+ * 与命令服务发现文件（`command-server.json`）。
  *
- * 收进 ai/ 子目录而不撒在工程根：AI 工具打开文件夹一眼锁定，不和工程文件 / 图片混放。
- * 这样 Codex / CodeBuddy 这类在本工程目录里干活的 AI 工具，打开文件夹就能直接上手，
- * 不用配 MCP、也不用手粘提示词。文档本身已说明「优先读工程 ai/ 目录下的 hao2d-ai-server.json」。
- *
- * `force` 由「打开工程」传 true：文档与连接信息本来每次都重写，Skill 副本也一并强制刷新，
- * 并把 `ai/skills/` 下别的 Skill 旧目录清掉 —— 工程里留一份过期手册，AI 会照着旧做法执行。
+ * 文档与 Skill 是通用的，不再复制到每个工程的 `ai/` 目录；每次打开 / 保存工程时
+ * 重新生成 `AGENT.md`，确保其中的路径始终与当前机器上的 Hao2D Editor 一致。
  */
-const AI_DIR_NAME = 'ai'
-const AI_API_DOC_NAME = 'hao2d-ai-command-api.md'
-const AI_PLAYBOOK_NAME = 'hao2d-ai-playbook.md'
-const AI_SERVER_INFO_NAME = 'hao2d-ai-server.json'
-const AI_SKILLS_DIR_NAME = 'skills'
-/** 记录已复制到工程里的 Skill 版本，避免每次保存都重写 ~30KB */
-const AI_SKILL_MARKER_NAME = '.hao2d-skill.json'
-/** 客户端已装同版本时，工程里只留这个指路文件（不放副本） */
-const AI_SKILL_POINTER_NAME = 'README.md'
+const PROJECT_AGENT_DOC_NAME = 'AGENT.md'
 
-async function exportAiCompanionFiles(projectDir: string, force = false): Promise<void> {
-  if (!projectDir) return
-  const platform = getPlatform()
-  // writeText 在主进程侧会自动建目录：ai/ 不存在也没关系
-  const aiDir = joinPath(projectDir, AI_DIR_NAME)
-  // 文档 + 手册：构建期内联进 bundle（见 @shared/aiGuides），保存 / 打开工程时随工程落一份离线副本
-  await platform.writeText(joinPath(aiDir, AI_API_DOC_NAME), AI_COMMAND_API_DOC)
-  await platform.writeText(joinPath(aiDir, AI_PLAYBOOK_NAME), AI_PLAYBOOK)
-  // 连接信息：命令服务在跑才写（拿得到当前有效、没过期的 url + token）
-  const mcp = await platform.aiMcpInfo()
-  if (mcp.ok && mcp.data.running) {
-    const payload = {
-      url: mcp.data.url,
-      token: mcp.data.token,
-      updatedAt: new Date().toISOString(),
-      // 通信指引：AI 读连接信息时同步读到「别用 curl」（与 MCP instructions、GET /commands 顶层一致）
-      instructions: AI_TRANSPORT_NOTICE,
-      note: '由 Hao2DEditor 在保存/打开工程时自动生成（工程 ai/ 目录）。编辑器关闭后命令服务停止、token 失效；重新打开编辑器并保存/打开工程即可刷新本文件。'
-    }
-    await platform.writeText(joinPath(aiDir, AI_SERVER_INFO_NAME), `${JSON.stringify(payload, null, 2)}\n`)
-  }
-  await exportAiSkillCopy(projectDir, force)
-}
-
-/** 客户端已装同版本时，工程里只留这个指路文件，不放副本 */
-function skillPointerMarkdown(skill: SkillInfo, installed: SkillTargetState[]): string {
-  const where = installed
-    .map((target) => `- ${target.label}：\`${joinPath(target.path, skill.dirName)}\``)
-    .join('\n')
+export function buildProjectAgentDoc(docs: SharedAiDocsInfo, projectFilePath?: string): string {
+  const projectFile = projectFilePath ? baseName(projectFilePath) : `*.${PROJECT_EXTENSION}`
   return [
-    '# AI Skill 不在工程内（本机客户端已有）',
+    '# Hao2D 动画工程 AI 指南',
     '',
-    `本机已经在 AI 客户端安装了 \`${skill.name}\`${skill.version ? ` v${skill.version}` : ''}，客户端会自动加载它。`,
-    '因此本工程**不再保留副本**：同一份手册读两遍只会多占上下文，版本不一致时还会互相冲突。',
+    '> 本文件由 **Hao2D Editor** 在每次打开 / 保存工程时自动重新生成，手动修改会被覆盖。',
+    '> 通用 AI 文档、骨骼动画 Skill 与命令服务发现文件均由本机 Hao2D Editor 共享维护，工程目录不再重复拷贝 `ai/`。',
     '',
-    '已安装位置（本机路径，仅供排查）：',
-    where,
+    '## 当前工程',
     '',
-    '换机器、或把工程共享给没装这个 Skill 的同事时：打开「文件 → AI 接入…」面板，',
-    '勾选「客户端已装同版本时也复制」，再保存一次工程即可把副本写回来。',
+    `- 工程文件：\`${projectFile}\``,
+    `- 图片素材目录：\`${ASSET_DIR}/\``,
+    `- 所有骨架、动画与属性改动请通过 Hao2D Editor 本机命令服务 / MCP 执行，**不要直接手改 \`.${PROJECT_EXTENSION}\`**。`,
+    '',
+    '## Hao2D Editor 共享文档与 Skill 路径',
+    '',
+    '| 内容 | 路径 | 说明 |',
+    '| --- | --- | --- |',
+    `| 动画制作手册（Playbook） | \`${docs.playbookPath}\` | 坐标 / 单位约定、工作循环、食谱与常见坑 |`,
+    `| 命令接口文档（Command API） | \`${docs.commandApiPath}\` | 完整 HTTP / WebSocket / MCP 命令协议 |`,
+    `| 骨骼动画 Skill 入口 | \`${docs.skillPath}\` | \`hao2d-skeletal-animation\` 完整流程（含 \`references/\` 与 \`scripts/\`） |`,
+    `| 共享 Skill 目录 | \`${docs.skillsDir}\` | 随包分发的 Skill 根目录 |`,
+    `| 共享文档目录 | \`${docs.docsDir}\` | Hao2D Editor 全局共享 AI 文档目录 |`,
+    '',
+    '> 若当前 AI 客户端已安装并加载了 `hao2d-skeletal-animation` Skill，直接按客户端里的 Skill 执行即可，无需重复读取。',
+    '',
+    '## 连接编辑器',
+    '',
+    '- **方式 1（推荐）**：若客户端已加载 Hao2D Editor MCP Server，直接调用对应 MCP 工具（如 `getProjectState`、`addBone`、`keyBoneFrame` 等）。',
+    '- **方式 2（本机 HTTP 服务）**：读取 Hao2D Editor 的服务发现文件获取当前运行中的 `url` 与 `token`：',
+    `  - 服务发现文件：\`${docs.serverInfoPath}\``,
+    '  - 编辑器关闭后该文件会被自动删除；若文件不存在或探活失败，请先打开 Hao2D Editor。',
+    `- 通信注意：${AI_TRANSPORT_NOTICE}`,
     ''
   ].join('\n')
 }
 
-/** 删掉工程里的旧副本（逐文件删；没有删目录的 IPC，空目录留着无害） */
-async function removeSkillCopy(platform: Platform, targetDir: string, markerPath: string): Promise<void> {
-  const entries = await platform.listDir(targetDir, true)
-  for (const entry of entries) {
-    if (!entry.isDirectory) await platform.deleteFile(entry.path)
-  }
-  await platform.deleteFile(markerPath)
-}
-
-/**
- * 把随包 AI Skill 复制到 `<工程>/ai/skills/<name>/`（**客户端已有同版本时不留副本**）。
- *
- * 为什么要往工程里放一份：Codex 这类「在工作区里干活」的 AI 只读当前文件夹，
- * 看不到 `~/.codebuddy/skills`；工程里带一份，打开文件夹就能上手。
- *
- * 但客户端已经加载了同版本 Skill 时，副本纯属重复：同一份手册读两遍白占上下文，
- * 版本不一致时还会互相冲突。所以这时只写一个 `ai/skills/README.md` 指路，
- * 并把可能存在的旧副本清掉。真想留副本（共享给同事 / 换机器）就打开
- * 设置项 `aiSkillAlwaysCopyProject`。
- *
- * 成本控制：
- * - 面板开关 `aiSkillInProject` 关掉就完全不写；
- * - 版本 + 文件数没变就跳过（复用 `.hao2d-skill.json`），保存工程是高频动作；
- * - **打开工程时 `force` 为真**：版本号没跟着改、内容却变了（改手册忘了 bump 版本）
- *   是最常见的「工程里躺着一份旧手册」，打开时无条件刷一遍就不会踩；
- * - 复制失败（工程目录只读等）只记日志，不阻断保存。
- */
-async function exportAiSkillCopy(projectDir: string, force = false): Promise<void> {
+async function exportProjectAgentDoc(projectDir: string, projectFilePath?: string): Promise<void> {
   if (!projectDir) return
-  const settings = useSettingsStore.getState()
-  if (!settings.aiSkillInProject) return
   try {
     const platform = getPlatform()
-    const info = await platform.aiSkillsInfo()
-    if (!info.ok || !info.data.exists || !info.data.skills.length) return
-    const skill = info.data.skills[0]
-    const skillsDir = joinPath(joinPath(projectDir, AI_DIR_NAME), AI_SKILLS_DIR_NAME)
-    const targetDir = joinPath(skillsDir, skill.dirName)
-    const markerPath = joinPath(skillsDir, AI_SKILL_MARKER_NAME)
-    const readmePath = joinPath(skillsDir, AI_SKILL_POINTER_NAME)
-
-    // 客户端已装「同版本」→ 工程里不留副本。版本不同（客户端是旧的）时照常复制：
-    // 随包那份更新，清掉反而更差。
-    const sameVersion = info.data.targets.filter((target) =>
-      Boolean(skill.version && target.installed && target.installedVersion === skill.version)
+    if (typeof platform.aiSharedDocs !== 'function') return
+    const shared = await platform.aiSharedDocs()
+    if (!shared.ok) return
+    await platform.writeText(
+      joinPath(projectDir, PROJECT_AGENT_DOC_NAME),
+      buildProjectAgentDoc(shared.data, projectFilePath)
     )
-    if (sameVersion.length > 0 && !settings.aiSkillAlwaysCopyProject) {
-      await removeSkillCopy(platform, targetDir, markerPath)
-      await platform.writeText(readmePath, skillPointerMarkdown(skill, sameVersion))
-      return
-    }
-
-    // 要留副本：先删掉指路 README，否则「不在工程内」和「这就是副本」互相矛盾
-    await platform.deleteFile(readmePath)
-
-    // 先 exists 再读：readText 读不到会走主进程的 error 分支，白白在日志里刷一条
-    // force（打开工程）时跳过这层快速返回，无条件重写一遍
-    const markerText = (await platform.exists(markerPath)) ? await platform.readText(markerPath) : ''
-    if (!force && markerText) {
-      try {
-        const marker = JSON.parse(markerText) as { version?: string; files?: number }
-        if (marker.version === (skill.version ?? '') && marker.files === skill.files) return
-      } catch {
-        // 标记文件损坏：当作没写过，下面整份重写
-      }
-    }
-
-    const entries = await platform.listDir(skill.path, true)
-    if (typeof platform.copyFiles === 'function') {
-      const copies = entries
-        .filter((entry) => !entry.isDirectory)
-        .map((entry) => ({ from: entry.path, to: joinPath(targetDir, entry.relativePath) }))
-      if (copies.length === 0) return
-      const results = await platform.copyFiles(copies)
-      const failed = results.find((result) => result.status === 'failed')
-      if (failed) throw new Error(`${failed.from}: ${failed.error ?? ''}`)
-    } else {
-      const files: BatchFile[] = []
-      for (const entry of entries) {
-        if (entry.isDirectory) continue
-        const bytes = await platform.readBinary(entry.path)
-        if (!bytes || bytes.length === 0) continue
-        files.push({ path: joinPath(targetDir, entry.relativePath), bytes })
-      }
-      if (files.length === 0) return
-      // writeBatch 会按目标路径自动建目录
-      await platform.writeBatch(files)
-    }
-    const marker = {
-      name: skill.name,
-      version: skill.version ?? '',
-      files: skill.files,
-      updatedAt: new Date().toISOString(),
-      note: '由 Hao2DEditor 自动生成：随包 AI Skill 的副本。源码在 App 的 resources/skills，改这里不会同步回去。'
-    }
-    await platform.writeText(markerPath, `${JSON.stringify(marker, null, 2)}\n`)
-    if (force) await pruneStaleSkillDirs(platform, skillsDir, skill.dirName)
   } catch (error) {
-    console.warn('[hao2d] 复制 AI Skill 到工程失败：', error)
-  }
-}
-
-/**
- * 清掉 `ai/skills/*` 里**不是当前 Skill** 的旧目录（只在打开工程时做）。
- *
- * 典型残留：Skill 改过名 / 拆成两个之后，工程里那份老目录会一直被 AI 当权威手册读，
- * 与新版并存时会给出互相矛盾的做法。逐文件删（没有删目录的 IPC），空目录留着无害。
- */
-async function pruneStaleSkillDirs(platform: Platform, skillsDir: string, keepName: string): Promise<void> {
-  const entries = await platform.listDir(skillsDir, false)
-  for (const entry of entries) {
-    if (!entry.isDirectory || entry.name === keepName) continue
-    const files = await platform.listDir(entry.path, true)
-    for (const file of files) {
-      if (!file.isDirectory) await platform.deleteFile(file.path)
-    }
+    console.warn('[hao2d] 生成工程 AGENT.md 失败：', error)
   }
 }
 
@@ -518,12 +391,8 @@ export async function openProjectAt(path: string): Promise<IoResult> {
   useSelectionStore.getState().select({ skin: restoredSkin })
   await platform.recentAdd(path)
   const suffix = parsed.skeletons.length > 1 ? t('（{0} 个骨架）', parsed.skeletons.length) : ''
-  /*
-   * 打开工程时**强制刷新** ai/ 目录：连接 token 可能已变，随包的手册 / Skill 也可能换了新版
-   * 而版本号没跟着改。工程里躺着一份过期手册是隐形的坑（AI 会照着旧做法执行），
-   * 而这一刷新只写几十 KB，开一次工程做一次完全值得 —— 保存时仍走版本标记快速返回。
-   */
-  await exportAiCompanionFiles(projectDir, true)
+  // 每次打开工程都重新生成 AGENT.md，确保共享文档、Skill 与服务发现路径与本机编辑器一致
+  await exportProjectAgentDoc(projectDir, path)
   return { ok: true, message: t('已打开 {0}{1}', [baseName(path), suffix]), warnings: parsed.warnings }
 }
 
@@ -621,8 +490,8 @@ export async function saveProject(saveAs: boolean): Promise<IoResult> {
   if (parts.length > 0) message += t('（{0}）', parts.join(t('，')))
   if (copied.warnings.length > 0) message += t('；{0}', copied.warnings[0])
   if (copied.warnings.length > 0) console.warn('[hao2d] 图片复制告警：', copied.warnings)
-  // 把 AI 接入的说明书 + 连接信息写到工程目录（免配置、免 MCP 让 AI 工具上手）
-  await exportAiCompanionFiles(dirName(path))
+  // 在工程根目录生成 / 刷新 AGENT.md，指向 Hao2D Editor 全局共享的 AI 文档与服务发现文件
+  await exportProjectAgentDoc(dirName(path), path)
   return { ok: true, message, warnings: copied.warnings.length > 0 ? copied.warnings : undefined }
 }
 

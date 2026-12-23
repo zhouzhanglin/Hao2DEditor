@@ -208,6 +208,45 @@ fn copy_command(skill: &Skill, target: &Path) -> String {
     )
 }
 
+const COMMAND_API_DOC: &str = include_str!("../../docs/ai-command-api.md");
+const PLAYBOOK_DOC: &str = include_str!("../../docs/ai-playbook.md");
+
+fn sync_text(path: &Path, content: &str) -> Result<()> {
+    if fs::read_to_string(path).ok().as_deref() == Some(content) {
+        return Ok(());
+    }
+    files::write(path, content.as_bytes())
+}
+
+/// 同步 Hao2D Editor 全局共享的 AI 文档到 userData 下的 `ai/` 目录，
+/// 并返回文档、随包 Skill 与命令服务发现文件（command-server.json）的绝对路径，
+/// 供各工程根目录的 `AGENT.md` 引用。
+pub fn shared_docs(app: &AppHandle) -> Result<Value> {
+    let data_dir = app.path().app_data_dir()?;
+    let docs_dir = data_dir.join("ai");
+    let command_api_path = docs_dir.join("hao2d-ai-command-api.md");
+    let playbook_path = docs_dir.join("hao2d-ai-playbook.md");
+    sync_text(&command_api_path, COMMAND_API_DOC)?;
+    sync_text(&playbook_path, PLAYBOOK_DOC)?;
+
+    let server_info_path = data_dir.join("command-server.json");
+    let skills_dir = resources(app).join("skills");
+    let skills = list_skills(&skills_dir)?;
+    let skill_path = skills
+        .first()
+        .map(|skill| skill.path.join("SKILL.md"))
+        .unwrap_or_else(|| skills_dir.join("hao2d-skeletal-animation").join("SKILL.md"));
+
+    Ok(json!({
+        "docsDir": docs_dir,
+        "commandApiPath": command_api_path,
+        "playbookPath": playbook_path,
+        "serverInfoPath": server_info_path,
+        "skillsDir": skills_dir,
+        "skillPath": skill_path
+    }))
+}
+
 pub fn skills_info(app: &AppHandle) -> Result<Value> {
     let root = resources(app).join("skills");
     let skills = list_skills(&root)?;

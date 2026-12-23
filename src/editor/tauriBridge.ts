@@ -239,6 +239,7 @@ export function installTauriBridge(): void {
     aiMcpInfo: () => call('aiMcpInfo'),
     aiInstallMcp: () => call('aiInstallMcp'),
     aiSkillsInfo: () => call('aiSkillsInfo'),
+    aiSharedDocs: () => call('aiSharedDocs'),
     aiOpenSkillsDir: () => call('aiOpenSkillsDir'),
     aiInstallSkill: (options) => call('aiInstallSkill', options),
     onMenuCommand: (cb) => on('hao-menu-command', cb),

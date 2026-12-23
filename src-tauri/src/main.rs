@@ -111,6 +111,9 @@ async fn dispatch(window: WebviewWindow, method: &str, mut args: Value) -> Resul
             }
         }
         "aiSkillsInfo" => ai_clients::skills_info(&app),
+        "aiSharedDocs" => {
+            tauri::async_runtime::spawn_blocking(move || ai_clients::shared_docs(&app)).await?
+        }
         "aiInstallSkill" => {
             tauri::async_runtime::spawn_blocking(move || ai_clients::install_skills(&app, &args[0]))
                 .await?

@@ -6,10 +6,9 @@ description: "Hao2DEditor 骨骼动画制作助手（通过编辑器本机命令
 
 # Hao2D 骨骼动画制作
 
-> **可能有两份**：这份 Skill 同时可能以「工程内副本」的形式存在于 `<工程>/ai/skills/hao2d-skeletal-animation/`。
-> 只读你手上这一份就够，不要再去读另一份；两份版本不同时以客户端加载的（或随包安装的）为准。
-> 随包位置：macOS `/Applications/Hao2D Editor.app/Contents/Resources/skills/hao2d-skeletal-animation/`，
-> Windows `<安装目录>\resources\skills\hao2d-skeletal-animation\`；下文的 `references/`、`scripts/` 都相对这里。
+> **共享维护**：通用 AI 文档与本 Skill 由本机 Hao2D Editor 共享维护，工程目录不再复制 `ai/` 副本；
+> 每次打开 / 保存工程时，编辑器会在工程根目录生成 `AGENT.md` 指明本机共享文档、Skill 与 `command-server.json` 的路径。
+> 若 AI 客户端已加载本 Skill，直接按当前这份执行即可，无需重复读取。
 
 ## 这个 skill 解决什么
 
@@ -26,8 +25,8 @@ description: "Hao2DEditor 骨骼动画制作助手（通过编辑器本机命令
 | 顺序 | 来源 | 说明 |
 | --- | --- | --- |
 | 1 | **MCP** | 客户端已加载 Hao2DEditor 时，工具名就是命令名（`addBone` / `keyBoneFrame` …），直接 tools/call |
-| 2 | 工程 `ai/hao2d-ai-server.json` | 含 `url` + `token`；编辑器保存 / 打开工程时写出，是当前最可靠的一份 |
-| 3 | 用户目录 `command-server.json` | 编辑器 userData 目录：macOS `~/Library/Application Support/Hao2D/`、Windows `%APPDATA%\Hao2D\`、Linux `~/.config/Hao2D/`。安装包叫 `Hao2D Editor.app`，但主进程 `setName('Hao2D')`，所以目录名是 `Hao2D`；dev / 老版本可能叫 `Hao2D Editor` / `hao2d-editor`。**别猜，读 json 里的 `file` 字段** |
+| 2 | 工程 `AGENT.md` → `command-server.json` | 每次打开 / 保存工程自动重新生成，直接给出本机 `command-server.json`、共享手册与 Skill 的准确路径 |
+| 3 | 用户目录 `command-server.json` | 编辑器 userData 目录：macOS `~/Library/Application Support/com.hao2d.editor/`、Windows `%APPDATA%\com.hao2d.editor\`、Linux `~/.config/com.hao2d.editor/`（老版本可能叫 `Hao2D` / `Hao2D Editor` / `hao2d-editor`） |
 
 拿到 `url` + `token` 后用**自己的 HTTP 请求能力**（fetch / requests）访问：
 

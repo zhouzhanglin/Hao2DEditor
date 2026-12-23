@@ -9,6 +9,7 @@ import type {
   ImageInfo,
   IpcResult,
   McpInstallReport,
+  SharedAiDocsInfo,
   SkillBundleInfo,
   SkillInstallReport,
   SpinePreviewInfo,
@@ -104,6 +105,8 @@ export interface Platform {
   aiInstallMcp(): Promise<IpcResult<McpInstallReport>>
   /** AI 接入：随包 AI Skill 的位置与清单 */
   aiSkillsInfo(): Promise<IpcResult<SkillBundleInfo>>
+  /** AI 接入：同步并获取 Hao2D Editor 全局共享的 AI 文档与服务发现路径 */
+  aiSharedDocs(): Promise<IpcResult<SharedAiDocsInfo>>
   /** AI 接入：在文件管理器里打开随包 Skill 目录 */
   aiOpenSkillsDir(): Promise<IpcResult<{ path: string }>>
   /** 启动页：在文件管理器里打开随包运行库目录 */
@@ -350,6 +353,14 @@ class DesktopPlatform implements Platform {
 
   async aiSkillsInfo(): Promise<IpcResult<SkillBundleInfo>> {
     const call = this.bridge.aiSkillsInfo
+    if (typeof call !== 'function') {
+      return { ok: false, error: t('命令服务未就绪：请完全退出并重新启动编辑器（主进程还是旧版本）') }
+    }
+    return call.call(this.bridge)
+  }
+
+  async aiSharedDocs(): Promise<IpcResult<SharedAiDocsInfo>> {
+    const call = this.bridge.aiSharedDocs
     if (typeof call !== 'function') {
       return { ok: false, error: t('命令服务未就绪：请完全退出并重新启动编辑器（主进程还是旧版本）') }
     }
@@ -672,6 +683,10 @@ class MemoryPlatform implements Platform {
 
   async aiSkillsInfo(): Promise<IpcResult<SkillBundleInfo>> {
     return { ok: false, error: t('浏览器模式没有随包 Skill，请在桌面版里使用') }
+  }
+
+  async aiSharedDocs(): Promise<IpcResult<SharedAiDocsInfo>> {
+    return { ok: false, error: t('浏览器模式没有共享 AI 文档目录，请在桌面版里使用') }
   }
 
   async aiOpenSkillsDir(): Promise<IpcResult<{ path: string }>> {

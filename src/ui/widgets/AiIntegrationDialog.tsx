@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Copy, FolderOpen, X } from 'lucide-react'
 import { getPlatform } from '@editor/platform'
-import { useSettingsStore } from '@editor/store/settingsStore'
 import type { McpClientResult, SkillBundleInfo, SkillTargetResult } from '@shared/ipcTypes'
 import { useDialogDrag } from './dialogDrag'
 import { t } from '@i18n'
@@ -48,12 +47,6 @@ export default function AiIntegrationDialog({ onClose }: AiIntegrationDialogProp
   /** 标题栏拖动弹窗（见 dialogDrag） */
   const { panelStyle, handleProps } = useDialogDrag()
 
-  /** 保存工程时是否把 Skill 也复制进 `<工程>/ai/skills/` */
-  const aiSkillInProject = useSettingsStore((state) => state.aiSkillInProject)
-  const setAiSkillInProject = useSettingsStore((state) => state.setAiSkillInProject)
-  /** 客户端已装同版本时是否仍然复制（默认不复制，避免同一份手册读两遍） */
-  const aiSkillAlwaysCopyProject = useSettingsStore((state) => state.aiSkillAlwaysCopyProject)
-  const setAiSkillAlwaysCopyProject = useSettingsStore((state) => state.setAiSkillAlwaysCopyProject)
   const reloadSkills = (): void => {
     void getPlatform()
       .aiSkillsInfo()
@@ -134,22 +127,14 @@ export default function AiIntegrationDialog({ onClose }: AiIntegrationDialogProp
   }
 
   /**
-   * 给 Codex 这类**不会自动发现 skill** 的客户端的一句话：
-   * 它既不会去读 `~/.codebuddy/skills`，也不会自动扫工程里的 `ai/skills/`，
-   * 把这句话粘进对话框，它就知道该读哪两份文件、去哪拿连接信息。
+   * 给不会自动发现 skill 的客户端的一句话：
+   * 工程根目录每次打开 / 保存都会自动生成 AGENT.md，里面写明了本机 Hao2D Editor 共享文档、
+   * Skill 与 command-server.json 的绝对路径。
    */
   const copyGuidance = (): void => {
-    const dirName = skills?.skills[0]?.dirName ?? 'hao2d-skeletal-animation'
-    // 已装到客户端的：提示别再重复读工程副本；工程副本开着就用相对路径（Codex 按工作区解析最稳）；
-    // 两者都没有才退回随包绝对路径。
     const text = installedAny
-      ? `你已加载 hao2d-skeletal-animation Skill 就直接按它执行，不要再读工程里的同名副本；` +
-        `需要补充信息时读工程 ai/hao2d-ai-playbook.md，连接地址与 token 在 ai/hao2d-ai-server.json。`
-      : aiSkillInProject
-        ? `读工程目录的 ai/hao2d-ai-playbook.md，再按 ai/skills/${dirName}/SKILL.md 执行；` +
-          `要连编辑器时地址与 token 在 ai/hao2d-ai-server.json。`
-        : `读 ${skills?.path ?? ''}/${dirName}/SKILL.md（Hao2DEditor 随包 Skill），按里面的流程操作；` +
-          `编辑器地址与 token 见「AI 接入」面板的 MCP 地址。`
+      ? '你已加载 hao2d-skeletal-animation Skill 就直接按它执行；需要共享文档路径或命令服务发现文件时，请读工程根目录的 AGENT.md。'
+      : '先读工程根目录的 AGENT.md，按里面列出的 Hao2D Editor 共享手册、SKILL.md 与 command-server.json 路径执行。'
     void navigator.clipboard?.writeText(text).then(() => {
       setCopiedGuidance(true)
       window.setTimeout(() => setCopiedGuidance(false), 1600)
@@ -194,17 +179,11 @@ export default function AiIntegrationDialog({ onClose }: AiIntegrationDialogProp
       : t('安装到 CodeBuddy / Claude')
   const installedLabels =
     skills?.targets.filter((target) => target.installed).map((target) => target.label) ?? []
-  /** 工程副本的实际行为（客户端已装同版本时默认只留 README，不再放副本） */
-  const projectCopyLabel = !aiSkillInProject
-    ? t('工程副本已关')
-    : aiSkillAlwaysCopyProject
-      ? t('工程副本：总是复制')
-      : t('工程副本：同版本时跳过')
-  /** 收起状态下用一行说清：随包版本 · 客户端装没装 · 工程副本行为 */
+  /** 收起状态下用一行说清：随包版本 · 客户端装没装 · 工程 AGENT.md 自动指向共享文档 */
   const skillStatus = [
     skill?.version ? `v${skill.version}` : t('随包'),
     installedLabels.length ? t('已装 {0}', installedLabels.join(' / ')) : t('未装到客户端'),
-    projectCopyLabel
+    t('工程内自动生成 AGENT.md')
   ].join(' · ')
 
   return createPortal(
@@ -416,29 +395,9 @@ export default function AiIntegrationDialog({ onClose }: AiIntegrationDialogProp
                   {t('选择目录…')}
                 </button>
 
-                <label className="flex items-start gap-1.5 text-3xs leading-[15px] text-content-lo">
-                  <input
-                    type="checkbox"
-                    className="mt-[2px]"
-                    checked={aiSkillInProject}
-                    onChange={(event) => setAiSkillInProject(event.target.checked)}
-                  />
-                  <span>
-                    {t('保存工程时复制到 <工程>/ai/skills/（给 Codex 这类只读工作区的 AI 用）')}
-                  </span>
-                </label>
-
-                {aiSkillInProject ? (
-                  <label className="ml-4 flex items-start gap-1.5 text-3xs leading-[15px] text-content-lo">
-                    <input
-                      type="checkbox"
-                      className="mt-[2px]"
-                      checked={aiSkillAlwaysCopyProject}
-                      onChange={(event) => setAiSkillAlwaysCopyProject(event.target.checked)}
-                    />
-                    <span>{t('客户端已装同版本时也复制（共享工程 / 换机器用）')}</span>
-                  </label>
-                ) : null}
+                <span className="text-3xs leading-[15px] text-content-lo/80">
+                  {t('通用 AI 文档与 Skill 由本机 Hao2D Editor 共享维护；每次打开 / 保存工程会自动在工程根目录重新生成 AGENT.md 说明这些路径。')}
+                </span>
               </div>
             ) : null}
 

@@ -431,9 +431,7 @@ export const en: Record<string, string> = {
   '骨骼动画 Skill': 'Skeletal animation Skill',
   '随包': 'bundled',
   '未装到客户端': 'not installed to any client',
-  '工程副本已关': 'project copy off',
-  '工程副本：总是复制': 'project copy: always',
-  '工程副本：同版本时跳过': 'project copy: skipped when same version',
+  '工程内自动生成 AGENT.md': 'auto-generates AGENT.md in projects',
   '已装 {0}': 'installed: {0}',
   '复制引导语': 'Copy prompt',
   '已复制引导语': 'Prompt copied',
@@ -465,10 +463,10 @@ export const en: Record<string, string> = {
   '可更新：v{0} → v{1}': 'Update available: v{0} → v{1}',
   '更新到 v{0}': 'Update to v{0}',
   '重新安装 Skill': 'Reinstall Skill',
-  '保存工程时复制到 <工程>/ai/skills/（给 Codex 这类只读工作区的 AI 用）':
-    'Copy into <project>/ai/skills/ when saving — for workspace-scoped agents like Codex',
-  '客户端已装同版本时也复制（共享工程 / 换机器用）':
-    'Also copy when a client already has the same version (sharing the project / moving machines)',
+  '浏览器模式没有共享 AI 文档目录，请在桌面版里使用':
+    'The browser build has no shared AI docs folder — use the desktop app.',
+  '通用 AI 文档与 Skill 由本机 Hao2D Editor 共享维护；每次打开 / 保存工程会自动在工程根目录重新生成 AGENT.md 说明这些路径。':
+    'Shared AI docs and skills are maintained centrally by Hao2D Editor; opening or saving a project automatically regenerates AGENT.md in the project root with those paths.',
 
   // ── 舞台参考图弹窗 ──────────────────────────────────────────────────
   '图片': 'Images',

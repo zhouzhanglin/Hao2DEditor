@@ -65,7 +65,7 @@ def _user_data_candidates() -> list[str]:
         root = os.environ.get("XDG_CONFIG_HOME", os.path.join(home, ".config"))
     return [
         os.path.join(root, name, "command-server.json")
-        for name in ("Hao2D", "Hao2D Editor", "hao2d-editor")
+        for name in ("com.hao2d.editor", "Hao2D", "Hao2D Editor", "hao2d-editor")
     ]
 
 

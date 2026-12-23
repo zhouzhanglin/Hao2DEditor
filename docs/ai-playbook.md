@@ -1,16 +1,15 @@
 # Hao2DEditor 动画制作手册（AI 使用 · 极简版）
 
 > **本文件是「自动下发」的那一份**：构建时内联进应用（MCP `initialize.instructions` /
-> `GET /commands` 的 `playbook` 字段 / WS 握手），并在保存 / 打开工程时写进工程
-> `ai/hao2d-ai-playbook.md`。改内容只改这里，代码里不做第二份。
+> `GET /commands` 的 `playbook` 字段 / WS 握手），并同步到 Hao2D Editor 共享文档目录
+> （各工程根目录的 `AGENT.md` 会指向它的绝对路径）。改内容只改这里，代码里不做第二份。
 >
 > 这里只放**每次会话都必须知道的最小集合**：坐标约定、工作循环、硬坑。
 > 具体做法（配方、门禁、排错、命令参数）在随包 Skill `hao2d-skeletal-animation` 里。
 > 两者冲突时：**参数与命令名以编辑器 `/commands` 为准，流程以 Skill 为准。**
 >
-> **Skill 从哪来**：客户端已经加载了同名 Skill（用户级 skills 目录）就直接用它，
-> **不要再去工程里找副本**；没有加载时，让用户打开「文件 → AI 接入…」面板点
-> 「复制引导语」，那一句会给出本工程副本的位置。
+> **Skill 从哪来**：客户端已经加载了同名 Skill（用户级 skills 目录）就直接用它；
+> 没有加载时，读工程根目录的 `AGENT.md` 即可找到本机 Hao2D Editor 共享的 Skill 与文档路径。
 
 ## 坐标与单位（最先记住，错了全盘错）
 

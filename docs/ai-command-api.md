@@ -3,7 +3,7 @@
 给 AI 工具（codex / workbuddy / 脚本）用的命令通道：**编辑器自己起一个只监听本机的服务**，AI 发 JSON 就能读写当前打开的工程 —— 不做 CLI，不需要在编辑器里点任何东西。
 
 > **本文只讲协议与边界**：怎么发现服务、token 怎么带、端点与批量语义、哪些能力有意不开放、MCP 怎么接。
-> 「怎么做一个动画」不在这里 —— 那部分在随包 Skill `hao2d-skeletal-animation`（工程 `ai/skills/` 有副本，
+> 「怎么做一个动画」不在这里 —— 那部分在随包 Skill `hao2d-skeletal-animation`（工程根目录的 `AGENT.md` 会指向其共享路径，
 > 「文件 → AI 接入…」面板可安装到客户端）；每次会话自动下发的极简手册是 `hao2d-ai-playbook.md`。
 
 - 服务在**主进程**：`127.0.0.1` 固定端口 + 持久化 token（不暴露局域网）；**地址跨重启保持不变**，AI 客户端配置填一次即可长期复用
@@ -54,8 +54,8 @@
 > **下面代码块里的 `curl` 只是本文档的演示工具，不是必须的调用方式。**
 > AI 工具请走 MCP（第 8 节）或用自己的 HTTP 请求能力（fetch / requests 等），
 > **不要经 shell 拼 curl**；curl 只留给人工调试。这条指引会随各入口主动交给 AI：
-> `GET /commands` 响应顶层、MCP `initialize`、WS 握手消息、以及两份发现文件
-> （工程 `ai/` 目录 `hao2d-ai-server.json`、userData `command-server.json`）都带 `instructions`（见 8.4）。
+> `GET /commands` 响应顶层、MCP `initialize`、WS 握手消息、以及 userData 下的
+> 发现文件 `command-server.json`（各工程根目录 `AGENT.md` 会标明其路径）都带 `instructions`（见 8.4）。
 
 ```bash
 BASE=http://127.0.0.1:37241
@@ -162,11 +162,10 @@ POST /batch
 ```text
 你在操作一个叫 Hao2DEditor 的 2D 骨骼动画编辑器。它在本机跑了一个命令服务：
 
-- 先读本工程 `ai/` 目录下的 `hao2d-ai-server.json`（由编辑器在保存 / 打开 / 创建工程时自动写出；同目录还有本命令文档 `hao2d-ai-command-api.md` 与手册 `hao2d-ai-playbook.md`，离线可读）
-  - 里面 url 是本机地址，token 是凭证；请求都带上 token（?token= 或 x-hao2d-token 头）
-  - 找不到该文件时，才回退去用户目录读 command-server.json：
-    macOS ~/Library/Application Support/hao2d-editor/、Windows %APPDATA%\hao2d-editor\、Linux ~/.config/hao2d-editor\；
-    或去编辑器启动日志搜「命令服务已启动」
+- 先读本工程根目录的 `AGENT.md`（由编辑器在每次打开 / 保存工程时自动重新生成），里面列出了本机 Hao2D Editor 共享的命令文档、制作手册、Skill 与 `command-server.json` 路径
+  - 从 `command-server.json` 读取 `url` 与 `token`；请求都带上 token（?token= 或 x-hao2d-token 头）
+  - 找不到 `AGENT.md` 时，直接去用户目录读 `command-server.json`：
+    macOS `~/Library/Application Support/com.hao2d.editor/`、Windows `%APPDATA%\com.hao2d.editor\`、Linux `~/.config/com.hao2d.editor/`（老版本可能在 `hao2d-editor` / `Hao2D` 目录）
 - 通信方式：不要经 shell 执行 curl 拼命令。已加载 MCP 时直接调用对应工具（tools/call）；
   否则用你自己的 HTTP 请求能力（fetch / requests 等）请求上面的 url。curl 只用于人工调试
 - 工作方式：
@@ -222,13 +221,7 @@ POST /batch
 
 面板会显示每个客户端里已装的版本，随包版本更新后变成「可更新：v0.9 → v1.0」，一键覆盖。
 
-工程内副本按「**同一份手册只读一遍**」处理：
-
-- 客户端已装**同版本**时，保存工程只在 `<工程>/ai/skills/README.md` 写一行指路，**不放副本**，
-  并把之前留下的旧副本清掉；
-- 没装、或装的是旧版本时，才把副本写进 `<工程>/ai/skills/<name>/`
-  （版本 + 文件数没变就跳过，不重复写）；
-- 要把工程共享给没装 Skill 的同事、或换机器：在面板里勾「客户端已装同版本时也复制」。
+通用 AI 文档与 Skill 由本机 Hao2D Editor 共享维护，不再复制到每个工程的 `ai/` 目录；每次打开 / 保存工程时，编辑器会在工程根目录重新生成 `AGENT.md` 指明这些共享路径与 `command-server.json` 位置。
 
 源码改动后重新打包即可更新随包内容（`extraResources`，见 `package.json`）。
 
@@ -258,8 +251,7 @@ AI 不管从哪个入口接入，拿到命令时都会同时收到同一条 `ins
 | MCP | `initialize` 返回的 `instructions`（支持该字段的客户端会注入 AI 上下文） |
 | HTTP | `GET /commands` 响应顶层的 `instructions` |
 | WebSocket | 连接建立即推送 `{ id: null, hello: "hao2d-command", instructions }`；另，WS 上请求 `__catalog` 的响应也带 |
-| 工程 `ai/` 目录 | `hao2d-ai-server.json` 的 `instructions` |
-| userData | `command-server.json` 的 `instructions`（发现服务时读到） |
+| userData | `command-server.json` 的 `instructions`（工程 `AGENT.md` 会指出该文件路径） |
 
 内容一致：**不要经 shell 执行 curl 拼命令** —— 已加载 MCP 就直接调工具（tools/call），
 否则用你自己的 HTTP 请求能力（fetch / requests 等）；curl 仅供人工调试。

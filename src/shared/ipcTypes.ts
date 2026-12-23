@@ -135,6 +135,7 @@ export const IPC = {
   aiMcpInfo: 'ai:mcpInfo',
   aiInstallMcp: 'ai:installMcp',
   aiSkillsInfo: 'ai:skillsInfo',
+  aiSharedDocs: 'ai:sharedDocs',
   aiOpenSkillsDir: 'ai:openSkillsDir',
   aiInstallSkill: 'ai:installSkill',
   /** 打开随包运行库目录（resources/runtimes） */
@@ -338,6 +339,16 @@ export interface SkillInstallReport {
   items: SkillTargetResult[]
 }
 
+/** Hao2D Editor 全局共享的 AI 文档、Skill 与命令服务发现文件路径（供工程 AGENT.md 引用） */
+export interface SharedAiDocsInfo {
+  docsDir: string
+  commandApiPath: string
+  playbookPath: string
+  serverInfoPath: string
+  skillsDir: string
+  skillPath: string
+}
+
 /** preload 暴露到 window.hao 的 API。 */
 export interface HaoBridge {
   readonly isDesktop: true
@@ -403,6 +414,8 @@ export interface HaoBridge {
   aiInstallMcp(): Promise<IpcResult<McpInstallReport>>
   /** AI 接入：随包 AI Skill 的位置与清单 */
   aiSkillsInfo(): Promise<IpcResult<SkillBundleInfo>>
+  /** AI 接入：同步并获取 Hao2D Editor 全局共享的 AI 文档与服务发现路径 */
+  aiSharedDocs(): Promise<IpcResult<SharedAiDocsInfo>>
   /** AI 接入：在文件管理器里打开随包 Skill 目录 */
   aiOpenSkillsDir(): Promise<IpcResult<{ path: string }>>
   /** 启动页：在文件管理器里打开随包运行库目录 */

@@ -8,17 +8,6 @@
 
 ---
 
-## 参考项目 release 1.0.3
-
-- 支持物理约束（Physics）
-- 支持 Three.js 运行库与 Three.js 预览
-- 修复 RuntimeIK：从 Spine 烘焙来的动画不再被 Hao2D 的 IkSolver 二次求解
-- 预览页跟随编辑器语言（简体中文 / English）
-- 运行时（pixi）预览补齐换装、显隐、显示下标、嵌套子骨架面板
-- `resources/runtimes` 提供压缩版 `hao2d-pixi.js` / `hao2d-three.js`（只含 hao2d 功能）
-
----
-
 ## 中文简介
 
 **Hao2D Editor** 是一款**完全免费**的 2D 骨骼动画编辑器，基于 Rust / Tauri、TypeScript、React 和 PixiJS 构建。Rust 负责桌面服务和部分计算，计算引擎也可编译为 WebAssembly。

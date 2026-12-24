@@ -6,6 +6,22 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const tauriBin = resolve(root, 'node_modules/.bin', process.platform === 'win32' ? 'tauri.cmd' : 'tauri')
 
+// 若外置交叉编译目录存在（如 /Volumes/zzl_mac/Rust/win-cross），自动注入 PATH 与 XWIN_CACHE_DIR
+const winCrossRoot = process.env.HAO2D_WIN_CROSS_DIR || resolve(root, '..', 'win-cross')
+const extraBins = [
+  resolve(winCrossRoot, 'tools/bin'),
+  resolve(winCrossRoot, 'llvm/bin')
+]
+const pathSep = process.platform === 'win32' ? ';' : ':'
+const currentPath = process.env.PATH || ''
+const prependBins = extraBins.filter((dir) => !currentPath.split(pathSep).includes(dir))
+if (prependBins.length > 0) {
+  process.env.PATH = `${prependBins.join(pathSep)}${pathSep}${currentPath}`
+}
+if (!process.env.XWIN_CACHE_DIR) {
+  process.env.XWIN_CACHE_DIR = resolve(winCrossRoot, 'xwin-cache')
+}
+
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' })
   if (result.error) {

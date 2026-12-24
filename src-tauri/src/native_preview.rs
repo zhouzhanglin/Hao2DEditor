@@ -28,6 +28,8 @@ fn runner(app: &AppHandle) -> Option<PathBuf> {
         for build in [
             "build-hao2d-preview",
             "build-hao2d-preview/Release",
+            "build-win-x64",
+            "build-win-x64/Release",
             "build",
             "build/Release",
             "build-astc",

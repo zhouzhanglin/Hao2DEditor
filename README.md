@@ -182,4 +182,4 @@ npm run build:runtimes
 
 ### 文档说明
 
-[使用手册](wiki/index.md)及配图来自 Electron 参考项目，保留了原有操作说明和截图。桌面菜单、系统对话框和打包方式可能随 Tauri 版本有所不同。AI 协议与工作流见 [命令接口](docs/ai-command-api.md)和 [AI 工作手册](docs/ai-playbook.md)。
+[使用手册](wiki/index.md)涵盖 Rust / Tauri 桌面版的安装、界面操作与动画制作流程。AI 协议与工作流见 [命令接口](docs/ai-command-api.md)和 [AI 工作手册](docs/ai-playbook.md)。

@@ -13,9 +13,9 @@
 | **Windows** | `.exe` 安装程序 | 可选择安装目录，自动创建桌面与开始菜单快捷方式 |
 | **macOS** | `.dmg` / `.zip` | 提供 Intel（x64）与 Apple 芯片（arm64）两个版本，按机型选择 |
 
-参考版本的下载地址见[手册首页](index.md)。Rust 版可按 [README](../README.md) 从源码构建安装包。
+安装包与从源码构建 Rust / Tauri 桌面版的方法见 [README](../README.md)。
 
-> Rust 版使用 Tauri，系统依赖见 [README](../README.md)。本页安装界面以参考版本为例。
+> 桌面版基于 Rust / Tauri 构建，系统依赖与交叉打包方式见 [README](../README.md)。
 
 ---
 

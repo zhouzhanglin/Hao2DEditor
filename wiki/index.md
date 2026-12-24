@@ -1,7 +1,6 @@
 # Hao2D Editor 使用手册
 
-> 本手册迁自 Electron 参考项目，配图取自参考版本。Tauri 版的原生菜单、对话框及安装方式可能有所不同。
-> 原手册面向 **Hao2D Editor 0.3.0**。从「这个按钮是干什么的」到「完整做一个角色并导出」，都能在这里查到。
+> 本手册面向 **Hao2D Editor（Rust / Tauri 版）**。从「这个按钮是干什么的」到「完整做一个角色并导出」，都能在这里查到。
 
 Hao2D Editor 是一款免费、轻量的 2D 骨骼动画编辑器（Rust / Tauri + TypeScript + PixiJS），支持网格蒙皮、FFD 变形、IK / 变换 / 路径约束、曲线编辑与实时预览，可导入 Spine、DragonBones、PSD 与碎图，导出 Spine 4.3、Unity 资源或 `.hao2d` 运行时数据。
 

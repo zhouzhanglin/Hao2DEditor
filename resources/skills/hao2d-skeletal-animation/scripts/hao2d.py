@@ -11,8 +11,8 @@
      macOS   ~/Library/Application Support/<名字>/
      Windows %APPDATA%/<名字>/
      Linux   ~/.config/<名字>/
-     <名字> 跟 app 名走：安装版 Hao2D Editor.app 内部 setName('Hao2D')，实际目录是 Hao2D；
-     dev / 老版本可能是 Hao2D Editor 或 hao2d-editor。三个都试，别只认一个。
+     <名字> 对应 Tauri 应用标识 `com.hao2d.editor`（老版本可能为 Hao2D / Hao2D Editor / hao2d-editor），
+     脚本会依次尝试这些目录。
 
 用法：
   python3 hao2d.py health
@@ -50,11 +50,8 @@ def _read_json(path: str) -> dict | None:
 
 
 def _user_data_candidates() -> list[str]:
-    """userData 目录名 = app.getName()。
-
-    安装包 CFBundleName 是 `Hao2D Editor`，但主进程有 app.setName('Hao2D')，
-    实际写出的目录是 Hao2D；dev / 老版本可能是 Hao2D Editor 或 hao2d-editor。
-    三个都列出来依次试，避免因目录名不同而断连。
+    """Rust / Tauri 桌面版的 app_data_dir 目录名为 identifier（com.hao2d.editor）；
+    同时兼容历史版本的 Hao2D / Hao2D Editor / hao2d-editor 目录。
     """
     home = os.path.expanduser("~")
     if sys.platform == "darwin":

@@ -22,9 +22,9 @@
 
 | 平台 | 路径 |
 | --- | --- |
-| macOS | `~/Library/Application Support/hao2d-editor/command-server.json` |
-| Windows | `%APPDATA%\hao2d-editor\command-server.json` |
-| Linux | `~/.config/hao2d-editor/command-server.json` |
+| macOS | `~/Library/Application Support/com.hao2d.editor/command-server.json` |
+| Windows | `%APPDATA%\com.hao2d.editor\command-server.json` |
+| Linux | `~/.config/com.hao2d.editor/command-server.json` |
 
 内容：
 
@@ -33,7 +33,7 @@
   "port": 37241,
   "token": "8Yk…（首次生成后持久保存，重启不变）",
   "url": "http://127.0.0.1:37241",
-  "file": "/Users/you/Library/Application Support/hao2d-editor/command-server.json",
+  "file": "/Users/you/Library/Application Support/com.hao2d.editor/command-server.json",
   "instructions": "与 Hao2DEditor 通信请勿经 shell 执行 curl 拼命令：…（通信指引，见 8.4）"
 }
 ```
@@ -223,7 +223,7 @@ POST /batch
 
 通用 AI 文档与 Skill 由本机 Hao2D Editor 共享维护，不再复制到每个工程的 `ai/` 目录；每次打开 / 保存工程时，编辑器会在工程根目录重新生成 `AGENT.md` 指明这些共享路径与 `command-server.json` 位置。
 
-源码改动后重新打包即可更新随包内容（`extraResources`，见 `package.json`）。
+源码改动后重新打包即可更新随包内容（`bundle.resources`，见 `src-tauri/tauri.conf.json`）。
 
 ### 8.3 手动接入（任意支持 HTTP MCP 的客户端）
 

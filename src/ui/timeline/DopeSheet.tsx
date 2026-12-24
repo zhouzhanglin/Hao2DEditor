@@ -980,6 +980,7 @@ export default function DopeSheet(props: DopeSheetProps) {
           style={{ width: areaWidth > 0 ? areaWidth : undefined }}
           onPointerDown={(event) => {
             if (event.button !== 0) return
+            if (useTimelineStore.getState().selectedKeys.length > 0) props.onSelectKeys([])
             scrubRef.current = true
             props.onScrub(snapScrub(timeAtClientX(event.clientX)))
           }}

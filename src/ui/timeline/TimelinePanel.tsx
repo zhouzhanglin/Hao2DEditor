@@ -460,7 +460,11 @@ export default function TimelinePanel({ onStatus = () => undefined }: TimelinePa
           step={timeline.snapToFrame ? 1 / document.frameRate : 0.001}
           defaultValue={playheadTime()}
           disabled={!animation}
+          onPointerDown={() => {
+            if (useTimelineStore.getState().selectedKeys.length > 0) timeline.setSelectedKeys([])
+          }}
           onChange={(e) => {
+            if (useTimelineStore.getState().selectedKeys.length > 0) timeline.setSelectedKeys([])
             timeline.setTime(Number(e.target.value))
             timeline.setPlaying(false)
           }}

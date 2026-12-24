@@ -110,9 +110,20 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
     set({ time })
     usePlayheadStore.getState().setTime(time)
   },
-  setPlaying: (playing) => set({ playing }),
+  setPlaying: (playing) =>
+    set((state) =>
+      playing && (state.selectedKeys.length > 0 || state.selectionByBox)
+        ? { playing: true, selectedKeys: [], selectionByBox: false }
+        : { playing }
+    ),
   // 不在这里静默拦截「未选动画」的情况：调用方（App 命令）会先自动选中动画并给出提示
-  togglePlaying: () => set({ playing: !get().playing }),
+  togglePlaying: () =>
+    set((state) => {
+      const next = !state.playing
+      return next && (state.selectedKeys.length > 0 || state.selectionByBox)
+        ? { playing: true, selectedKeys: [], selectionByBox: false }
+        : { playing: next }
+    }),
   toggleLoop: () => set({ loop: !get().loop }),
   setSpeed: (speed) => set({ speed: Math.max(0.1, Math.min(4, speed)) }),
   toggleOnionSkin: () => set({ onionSkin: !get().onionSkin }),
